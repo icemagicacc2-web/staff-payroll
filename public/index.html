@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff payroll</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#e2e2e2,#2a2a2a);--card:light-dark(#f5f5f5,#161616);--mint:#b8f5d0;--fb:light-dark(#b8f5d0,#111a14);--fi:light-dark(#0b0b0b,#b8f5d0);--hd:light-dark(#0b0b0b,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:19px}
+header{background:var(--hd);color:#fff;position:sticky;top:0;z-index:5}
+.bar{max-width:1240px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:700 19px "Space Grotesk",sans-serif;margin-inline-end:auto;display:flex;gap:10px;align-items:center}
+.brand i{width:14px;height:14px;background:var(--mint);display:inline-block;border-radius:3px}
+nav{display:flex;gap:2px;overflow-x:auto;max-width:100%}
+nav a{color:#cfcfcf;text-decoration:none;padding:10px 12px;border-radius:8px;white-space:nowrap;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--mint);color:#0b0b0b;font-weight:600}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #2fbf71;outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+section.view{display:none}section.view.on{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:22px}
+.field{background:var(--fb);color:var(--fi);padding:24px;display:flex;flex-direction:column;gap:14px}
+.field .big{font-size:clamp(40px,6vw,64px)}
+.field small{opacity:.8}
+.side{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.counts div{border-top:2px solid currentColor;padding-top:6px}
+.counts b{display:block;font:700 26px "Space Grotesk",sans-serif}
+.counts span{font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{margin-inline-start:auto}
+label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+label.ck{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:44px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#2fbf71}
+textarea{min-height:110px;width:100%}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink)}
+button.mint{background:var(--mint);border-color:var(--mint);color:#0b0b0b}
+button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.mute{color:var(--mute)}.note{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.trow{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1.2fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.trow .who b{display:block}.trow .who span{font-size:13px;color:var(--mute)}
+.seg{display:flex;gap:4px}
+.seg button{min-width:44px;padding:0 8px;background:transparent;color:var(--ink);border-color:var(--line);font-size:14px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button.on.P{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}
+.times{display:flex;gap:6px;flex-wrap:wrap}
+.times input{width:7.4em;padding:6px}.times input.ot{width:5em}
+.late{font-size:12px;font-weight:600;background:var(--ink);color:var(--bg);padding:1px 6px;border-radius:4px;margin-inline-start:6px}
+@media(max-width:820px){.trow{grid-template-columns:minmax(0,1fr)}}
+.att td,.att th{padding:0;text-align:center;border:1px solid var(--line)}
+.att th{padding:4px 2px;font-size:12px}
+.att th.we{background:var(--card)}
+.att td.nm{text-align:left;padding:6px 8px;white-space:nowrap;position:sticky;left:0;background:var(--bg);z-index:1;font-weight:500}
+.att button{all:unset;display:block;width:40px;height:40px;line-height:40px;text-align:center;font-size:13px;font-weight:600;cursor:pointer}
+.att button:focus-visible{outline:3px solid #2fbf71}
+.c-P{background:var(--mint);color:#0b0b0b}.c-H{background:repeating-linear-gradient(135deg,var(--mint) 0 6px,transparent 6px 12px)}
+.c-A{background:var(--ink);color:var(--bg)}.c-L{background:light-dark(#d9e7ff,#20304d)}
+.c-WO,.c-HO{color:var(--mute);background:var(--card)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0}
+.kp div{padding:14px 16px;border-inline-end:1px solid var(--line)}
+.kp div:first-child{background:var(--fb);color:var(--fi)}
+.kp b{display:block;font:700 28px "Space Grotesk",sans-serif}.kp span{font-size:13px}
+td input{width:6.5em;padding:5px 6px;min-height:38px;text-align:right}
+.slip{border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:820px}
+.slip .top{background:var(--fb);color:var(--fi);padding:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.slip .body{padding:20px;display:grid;gap:18px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:14px}
+.kv span{display:block;color:var(--mute);font-size:12px}
+.netline{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:12px}
+.netline .big{font-size:36px}
+.banner{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;margin-bottom:16px;font-size:15px}
+.banner.mint{background:var(--mint);color:#0b0b0b}
+.empty{padding:28px;border:2px dashed var(--line);border-radius:14px;text-align:center}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
+#toast.on{opacity:1}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);max-width:420px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.kp div.warn{background:var(--ink);color:var(--bg)}
+tr.ex{cursor:pointer}tr.ex:hover td{background:var(--card)}
+tr.ex td ul{margin:0;padding-inline-start:18px}
+.strip{display:grid;grid-template-columns:4.5em repeat(var(--d),minmax(0,1fr));gap:2px;font-size:11px;text-align:center;margin:6px 0}
+.strip b{text-align:start;font-weight:500;color:var(--mute)}
+.strip span{padding:3px 0;border-radius:3px}
+.strip .bad{outline:2px solid #e0115f;outline-offset:-2px;font-weight:700}
+.c-W{color:var(--mute);background:var(--card)}.c-T{background:light-dark(#ffe2b8,#4d3820)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--card);white-space:nowrap}
+.pill.m{background:var(--ink);color:var(--bg)}.pill.ok{background:var(--mint);color:#0b0b0b}
+nav a{flex:none}
+.stack tr.det td{padding-inline-start:0}.stack tr.det td::before{display:none}
+.strip{min-width:620px}
+.sub{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:64px;z-index:4}
+.sub .bar{padding:6px 16px}
+label.inl{flex-direction:row;align-items:center;gap:8px}
+.c-off{color:var(--mute);background:var(--card)}
+.att td button:disabled{cursor:default;opacity:.8}
+.att td.c-{background:transparent}
+.tnote{width:12em;min-height:40px;padding:6px 8px}
+#lTbl td input{width:5.5em}
+.kp div.warn{background:var(--ink);color:var(--bg)}
+@media(max-width:820px){.sub{position:static}}
+[hidden]{display:none!important}
+.login{max-width:420px;margin:6vh auto 0;display:grid;gap:14px}
+.login form{display:grid;gap:12px}
+.login button{justify-content:center}
+.me{display:flex;gap:6px;align-items:center}
+.me button{min-height:40px;padding:6px 12px;background:transparent;color:#fff;border-color:#555;font-size:14px}
+.feed{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+.feed li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.feed li span{color:var(--mute);font-size:12px;display:block}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.live i{width:9px;height:9px;border-radius:50%;background:#999;display:inline-block}
+.live.on i{background:#2fbf71}
+.pill.lock{background:#e0115f;color:#fff}
+.perm{display:flex;flex-wrap:wrap;gap:4px}
+.ob-m{outline:2px solid #2fbf71}
+.exp{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:600px){.me .nm{display:none}.bar{gap:8px}}
+@media print{header,.sub,nav,button{display:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><i></i><span id="coName">Staff payroll</span><span class="mute" id="whoTag" style="font-weight:500;font-size:15px"></span></div>
+  <nav id="nav"></nav>
+  <div class="me" id="meBox" hidden><span class="live" id="live" title="Live updates"><i></i><span class="nm">Live</span></span><button id="meBtn" type="button">Account</button></div>
+</div></header>
+<div class="sub" id="ctx" hidden><div class="bar">
+  <label class="inl">Month<input type="month" id="ym"></label>
+  <label class="inl" id="outletPick">Outlet<select id="oSel"></select></label>
+  <span class="pill" id="stPill"></span>
+  <span class="pill lock" id="lockPill" hidden>Payroll locked</span>
+  <span class="sp mute note" id="saveNote"></span>
+</div></div>
+<main>
+<div id="status" class="banner" hidden></div>
+
+<section class="view" id="v-wait"><div class="empty"><h2>Loading…</h2><p class="mute">Opening the payroll data.</p></div></section>
+
+<section class="view" id="v-login">
+  <div class="panel login">
+    <h1 id="loginTitle">Staff payroll</h1>
+    <p class="mute">Sign in with the username and password that Accounts gave you.</p>
+    <form id="loginForm">
+      <label>Username<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
+      <button class="mint" id="lgo">Sign in</button>
+      <p class="note" id="lerr" role="alert"></p>
+    </form>
+    <p class="note">Forgot your password? Ask Accounts to reset it.</p>
+  </div>
+</section>
+
+<!-- TODAY -->
+<section class="view" id="v-today">
+  <div class="hero">
+    <div class="field">
+      <label style="color:inherit">Day<input type="date" id="day"></label>
+      <div><small>Present today</small><div class="big" id="tP">0</div><small id="tOf"></small></div>
+      <div class="counts" id="tCounts"></div>
+    </div>
+    <div class="side">
+      <div class="row"><h2 id="tTitle">Attendance</h2><span class="sp"></span><button class="ghost" id="allP">Mark the rest present</button></div>
+      <p class="note" id="tLock" hidden></p>
+      <div id="tList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MONTH GRID -->
+<section class="view" id="v-month">
+  <div class="row"><h2>Month sheet</h2><span class="sp"></span><span class="note" id="mHelp">Tap a day to change it: blank → P → half day → leave → week off.</span></div>
+  <form id="rgForm" class="panel row" style="align-items:end;margin-top:14px">
+    <label>Staff<select id="rgStaff" required></select></label>
+    <label>Mark<select id="rgMark"></select></label>
+    <label>From<input type="date" id="rgFrom" required></label>
+    <label>To<input type="date" id="rgTo" required></label>
+    <button>Apply to these days</button>
+  </form>
+  <div class="scroll"><table class="att" id="grid"></table></div>
+  <p class="note">P present · H half day (counts ½) · L leave · W week off · grey dash = not on the roll that day.</p>
+</section>
+
+<!-- PAYMENTS -->
+<section class="view" id="v-pay">
+  <div class="row"><h2>Payments and advances</h2><span class="sp"></span><span class="exp acc-only"><button class="ghost" id="payXls">Excel</button><button class="ghost" id="payPdf">PDF</button></span></div>
+  <form id="payForm" class="panel grid" style="margin-top:14px;align-items:end">
+    <label>Date<input type="date" id="pDate" required></label>
+    <label>Staff<select id="pStaff" required></select></label>
+    <label>Type<select id="pKind"></select></label>
+    <label>Amount (₹)<input type="number" id="pAmt" min="1" step="1" required inputmode="numeric"></label>
+    <label>Paid by<select id="pMode"><option>Cash</option><option>Bank</option><option>Food bill</option><option>Room rent</option><option>Other</option></select></label>
+    <label>Voucher / ref<input id="pRef"></label>
+    <label style="grid-column:span 2">Remark<input id="pNote"></label>
+    <button>Add payment</button>
+  </form>
+  <div class="kp" id="payKp"></div>
+  <div class="scroll"><table class="stack" id="payTbl"></table></div>
+</section>
+
+<!-- SUBMIT (outlet) -->
+<section class="view" id="v-submit">
+  <h2>Submit the month to Accounts</h2>
+  <div id="subBody" style="margin-top:14px"></div>
+</section>
+
+<!-- ACCOUNTS: OUTLETS -->
+<section class="view" id="v-outlets">
+  <div class="row"><h2>All outlets</h2><span class="sp"></span><span class="exp"><button class="ghost" id="oXls">Excel</button><button class="ghost" id="oPdf">PDF</button></span></div>
+  <div class="kp" id="oKp"></div>
+  <div class="scroll"><table class="stack" id="oTbl"></table></div>
+  <div class="two" style="margin-top:18px">
+    <div class="panel"><div class="row"><h3>Live entries from outlets</h3><span class="sp"></span><a class="note" href="#activity">All activity</a></div><ul class="feed" id="feed"></ul></div>
+    <div>
+      <div class="panel" id="lockPanel"></div>
+      <form class="panel" id="addOutlet"><h3>Add an outlet</h3><div class="row" style="align-items:end;margin-top:10px"><label style="flex:1">Name<input id="newOutlet" required placeholder="e.g. SR Nagar"></label><button>Add</button></div></form>
+    </div>
+  </div>
+</section>
+
+<!-- ACCOUNTS: S-LEDGER -->
+<section class="view" id="v-ledger">
+  <div class="row"><h2 id="lTitle">S-Ledger</h2><span class="sp"></span>
+    <span class="exp"><button class="ghost" id="lXls">Excel</button><button class="ghost" id="lPdf">PDF</button></span>
+    <button class="ghost" id="lReturn">Return to outlet</button>
+    <button class="ghost" id="lReopen">Reopen</button>
+    <button class="mint" id="lApprove">Approve</button>
+  </div>
+  <p class="note" id="lNote"></p>
+  <div class="kp" id="lKp"></div>
+  <div class="row" style="margin-bottom:8px"><label class="ck"><input type="checkbox" id="lFlag"> Show only staff with flags</label><label class="inl" style="flex:1">Search<input id="lQ" placeholder="Name or code"></label></div>
+  <div class="scroll"><table class="stack" id="lTbl"></table></div>
+  <p class="note">Salary = basic ÷ 30 × (present + ½ half days + week offs). Balance = salary + extra + bonus + old balance − paid − debit. Extra, bonus, debit and old balance are typed here by Accounts (an edited old balance has a green outline). Tap a row to see the days and payments.</p>
+</section>
+
+<!-- ACCOUNTS: STAFF -->
+<section class="view" id="v-staff">
+  <div class="row"><h2>Staff master</h2><span class="sp"></span><span class="exp"><button class="ghost" id="sXls">Excel</button></span><button class="ghost" id="sAdd">Add staff</button></div>
+  <div class="row" style="margin:12px 0"><label class="inl">Outlet<select id="sOut"></select></label><label class="inl" style="flex:1">Search<input id="sQ" placeholder="Name or code"></label><label class="ck"><input type="checkbox" id="sOff"> Show staff who left</label></div>
+  <div class="scroll"><table class="stack" id="sTbl"></table></div>
+  <div class="panel" style="margin-top:18px">
+    <h3>Import from an S-Ledger workbook</h3>
+    <p class="note">Pick the outlet and its monthly Excel workbook. The app reads only the S-Ledger sheet, adds or updates staff with their code, designation and basic salary, and carries each STAFF BALANCE forward as next month's opening balance.</p>
+    <div class="row" style="align-items:end;margin-top:10px">
+      <label>Outlet<select id="iOut"></select></label>
+      <label>Workbook (.xlsx, .xlsm)<input type="file" id="iFile" accept=".xlsx,.xlsm"></label>
+      <label class="ck"><input type="checkbox" id="iMonth"> Also load that month's attendance and payments</label>
+      <button id="iGo" disabled>Import</button>
+    </div>
+    <p class="note" id="iInfo"></p>
+  </div>
+</section>
+
+<!-- ACCOUNTS: REPORTS -->
+<section class="view" id="v-reports">
+  <div class="row"><h2>Reports</h2></div>
+  <div class="panel" style="margin-top:14px"><div class="row"><h3>Outlet-wise</h3><span class="sp"></span><span class="exp"><button class="ghost" id="rOutXls">Excel</button><button class="ghost" id="rOutPdf">PDF</button></span></div><div class="scroll"><table class="stack" id="rOut"></table></div></div>
+  <div class="panel"><div class="row"><h3>Staff-wise</h3><span class="sp"></span><label class="inl">Outlet<select id="rO"></select></label><label class="inl">Search<input id="rQ" placeholder="Name or code"></label><span class="exp"><button class="ghost" id="rStXls">Excel</button><button class="ghost" id="rStPdf">PDF</button></span></div><div class="scroll"><table class="stack" id="rSt"></table></div></div>
+  <div class="panel"><div class="row"><h3>Staff history</h3><span class="sp"></span><label class="inl">Staff code<input id="hCode" placeholder="e.g. A008" style="width:8em"></label><label class="inl">Outlet<select id="hO"></select></label><button class="ghost" id="hGo">Show</button></div><p class="note">Every approved month for one staff member: days, salary, paid and balance.</p><div class="scroll"><table class="stack" id="hTbl"></table></div></div>
+</section>
+
+<!-- ACCOUNTS: ACTIVITY -->
+<section class="view" id="v-activity">
+  <div class="row"><h2>Activity and changes</h2><span class="sp"></span><span class="exp"><button class="ghost" id="aXls">Excel</button></span></div>
+  <div class="row" style="margin:12px 0;align-items:end">
+    <label>Outlet<select id="aO"></select></label>
+    <label>User<select id="aU"></select></label>
+    <label>Kind<select id="aK"><option value="">Everything</option><option value="sheets">Attendance and remarks</option><option value="payments">Payments and advances</option><option value="months">Submit, return, approve</option><option value="staff">Staff master</option><option value="bal">Extra, bonus, debit, old balance</option><option value="period_locks">Payroll lock</option><option value="users">User accounts</option><option value="session">Sign-ins</option></select></label>
+    <label>From<input type="date" id="aF"></label>
+    <label>To<input type="date" id="aT"></label>
+  </div>
+  <div class="scroll"><table class="stack" id="aTbl"></table></div>
+  <div class="row" style="margin-top:10px"><button class="ghost" id="aMore" hidden>Load older</button><span class="note" id="aInfo"></span></div>
+</section>
+
+<!-- ADMIN: USERS -->
+<section class="view" id="v-users">
+  <div class="row"><h2>Users</h2><span class="sp"></span><button id="uAdd">Add user</button></div>
+  <div class="row" style="margin:12px 0"><label class="inl">Type<select id="uType"><option value="">All</option><option value="admin">Admin</option><option value="accounts">Accounts</option><option value="outlet">Outlet</option></select></label><label class="inl" style="flex:1">Search<input id="uQ" placeholder="Username, name or outlet"></label></div>
+  <div class="scroll"><table class="stack" id="uTbl"></table></div>
+  <p class="note">Admin: everything, including users. Accounts: all outlets, payroll and reports, but not users. Outlet: only its own outlet's attendance, leave, payments and remarks, never salaries or balances. A deactivated user is signed out and cannot sign in.</p>
+</section>
+
+<!-- ACCOUNTS: SETUP -->
+<section class="view" id="v-setup">
+  <h2>Setup</h2>
+  <div class="two" style="margin-top:14px">
+    <form class="panel" id="coForm"><h3>Company</h3><div class="row" style="align-items:end;margin-top:10px"><label style="flex:1">Name shown at the top<input id="coIn"></label><button>Save</button></div></form>
+    <div class="panel"><h3>Locked payroll months</h3><p class="note">A locked month can't be changed by anyone until Accounts unlocks it.</p><div id="lockList"></div></div>
+    <div class="panel" id="bkPanel"><h3>Backup</h3><p class="note">Supabase keeps the data. Download a full copy of every table as one Excel workbook to keep offline.</p><button class="ghost" id="bkGo">Download full backup</button></div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+//CHECK-START
+// Reads the S-Ledger sheet of an outlet workbook and compares it with staff book entries.
+const XENT={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"};
+const xdec=s=>String(s).replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi,(m,e)=>e[0]=='#'?String.fromCodePoint(/x/i.test(e[1])?parseInt(e.slice(2),16):+e.slice(1)):(XENT[e]??m));
+const xtext=x=>xdec((x.match(/<t(?:\s[^>]*)?>[\s\S]*?<\/t>/g)||[]).map(t=>t.replace(/<[^>]+>/g,'')).join(''));
+const colNum=c=>{let n=0;for(const ch of c)n=n*26+ch.charCodeAt(0)-64;return n-1};
+const serialDate=v=>new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);
+const sharedStrings=xml=>(xml.match(/<si>[\s\S]*?<\/si>/g)||[]).map(si=>xtext(si.replace(/<rPh[\s\S]*?<\/rPh>/g,'')));
+function sheetRows(xml,ss,maxRow){
+  const rows={},re=/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;let m;
+  while((m=re.exec(xml))){const r=+m[2];if(maxRow&&r>maxRow)break;if(!m[4])continue;
+    const t=(m[3].match(/\bt="(\w+)"/)||[])[1];let v;
+    if(t=='inlineStr')v=xtext(m[4]);
+    else{const vm=m[4].match(/<v>([\s\S]*?)<\/v>/);if(!vm)continue;v=vm[1];
+      v=t=='s'?(ss[+v]??''):(t=='str'||t=='e')?xdec(v):t=='b'?v=='1':+v}
+    (rows[r]||(rows[r]=[]))[colNum(m[1])]=v}
+  return rows}
+// unzip(names) -> {name: Uint8Array}; returns parsed ledger
+function readWorkbook(unzip,sheetName){
+  const td=new TextDecoder(),txt=f=>f?td.decode(f):'';
+  const a=unzip(['xl/workbook.xml','xl/_rels/workbook.xml.rels','xl/sharedStrings.xml']);
+  const wb=txt(a['xl/workbook.xml']);if(!wb)throw new Error('This file is not an Excel workbook (.xlsx).');
+  const want=(sheetName||'S-Ledger').trim().toLowerCase();
+  const sheets=[...wb.matchAll(/<sheet\b[^>]*>/g)].map(s=>({name:xdec((s[0].match(/\bname="([^"]*)"/)||[])[1]||''),rid:(s[0].match(/\br:id="([^"]*)"/)||[])[1]}));
+  const sh=sheets.find(s=>s.name.trim().toLowerCase()==want);
+  if(!sh)throw new Error(`No sheet named "${sheetName}". Sheets in this file: ${sheets.map(s=>s.name).join(', ')}`);
+  const rel=[...txt(a['xl/_rels/workbook.xml.rels']).matchAll(/<Relationship\b[^>]*>/g)].map(x=>x[0]).find(x=>x.includes(`Id="${sh.rid}"`));
+  let target=(rel?.match(/Target="([^"]*)"/)||[])[1]||'';target=target.startsWith('/')?target.slice(1):'xl/'+target.replace(/^\.\//,'');
+  const b=unzip([target]);const xml=txt(b[target]);if(!xml)throw new Error('Could not read the '+sh.name+' sheet.');
+  return parseLedger(sheetRows(xml,sharedStrings(txt(a['xl/sharedStrings.xml'])),2000));
+}
+function parseLedger(rows){
+  let hr=0;for(let r=1;r<=20&&!hr;r++)if((rows[r]||[]).some(v=>typeof v=='string'&&/^\s*R\s*NO\s*$/i.test(v)))hr=r;
+  if(!hr)throw new Error('Could not find the header row (the row with "R NO") in the S-Ledger.');
+  const H=rows[hr].map(v=>typeof v=='string'?v.replace(/\s+/g,' ').trim().toUpperCase():v);
+  const find=(re,from=0)=>{for(let i=from;i<H.length;i++)if(typeof H[i]=='string'&&re.test(H[i]))return i;return -1};
+  const c={code:find(/^R NO$/),des:find(/^DESIGNATION$/),name:find(/^NAME$/),basic:find(/^BASIC/)};
+  const p=find(/^PRESE/);
+  Object.assign(c,{P:p,paid:find(/^PAID$/,p),extra:find(/^EXTRA/,p),bonus:find(/BONUS|ALAVANCE|ALLOWANCE/,p),total:find(/^TOTAL SAL/,p),oc:find(/^OLD CREDIT/,p),ob:find(/^OLD BALANCE/,p),bal:find(/^STAFF BALANCE/,p),debit:find(/^DEBIT/,p)});
+  const miss=Object.entries({code:'R NO',name:'NAME',basic:'BASIC SALARY',P:'PRESENT',paid:'PAID',total:'TOTAL SALARY',bal:'STAFF BALANCE'}).filter(([k])=>c[k]<0).map(([,l])=>l);
+  if(miss.length)throw new Error('The S-Ledger is missing these columns: '+miss.join(', '));
+  const dayCols=[];for(let i=c.basic+1;i<p;i++)if(typeof H[i]=='number'&&H[i]>30000)dayCols.push(i);
+  if(!dayCols.length)throw new Error('Could not find the day columns (dates) in the S-Ledger header.');
+  const d0=serialDate(H[dayCols[0]]),ym=d0.getUTCFullYear()+'-'+String(d0.getUTCMonth()+1).padStart(2,'0');
+  const out=[];const last=Math.max(...Object.keys(rows).map(Number));
+  for(let r=hr+1;r<=last;r++){const row=rows[r];if(!row)continue;
+    const code=String(row[c.code]??'').trim().toUpperCase(),name=String(row[c.name]??'').trim();
+    if(!code||code=='0'||!name||name=='0'||!/\d/.test(code))continue;
+    const n=i=>i>=0&&typeof row[i]=='number'?Math.round(row[i]*100)/100:0;
+    const des=String(row[c.des]??'').trim();
+    if(/PARTNER/i.test(des)&&!n(c.basic))continue;
+    const m=dayCols.map(i=>{const v=String(row[i]??'').trim().toUpperCase();return v=='P'?'P':(v=='WO'||v=='W')?'W':(v=='HL'||v=='H')?'H':'L'}).join('');
+    out.push({code,name,des,basic:n(c.basic),m,paid:n(c.paid),extra:n(c.extra),bonus:n(c.bonus),total:n(c.total),oc:n(c.oc),ob:n(c.ob),bal:n(c.bal),debit:n(c.debit)})}
+  return {ym,days:dayCols.length,rows:out};
+}
+
+//LEDGER-START
+// Pure S-Ledger maths shared by outlet and Accounts views.
+const dimOf=ym=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m,0).getDate()};
+const prevYm=ym=>{const[y,m]=ym.split('-').map(Number);return m==1?`${y-1}-12`:`${y}-${String(m-1).padStart(2,'0')}`};
+const nextYm=ym=>{const[y,m]=ym.split('-').map(Number);return m==12?`${y+1}-01`:`${y}-${String(m+1).padStart(2,'0')}`};
+const r2=n=>Math.round(n*100)/100;
+// Who belongs on an outlet's sheet for a month: master staff of the outlet on roll that month, plus any code with entries.
+function onRoll(st,ym){const D=dimOf(ym),a=ym+'-01',b=ym+'-'+String(D).padStart(2,'0');return st.active!==false&&!(st.join&&st.join>b)&&!(st.exit&&st.exit<a)}
+function rollMark(st,ym,d){const ds=ym+'-'+String(d).padStart(2,'0');return (st.join&&ds<st.join)||(st.exit&&ds>st.exit)?'-':null}
+// staff: this outlet's staff {code:{code,name,des,basic,join,exit,active}}, sheet: month doc, adj: {extra:{},bonus:{},debit:{}}, ob: {code:number}
+function computeLedger(oid,ym,staff,sheet,adj,ob,upto,rule){
+  const D=dimOf(ym);upto=upto||D;const D2=D,sh=sheet||{},ss=sh.staff||{},pays=Object.values(sh.pay||{}).filter(p=>p&&p.code&&!p.del);
+  const codes=new Set(Object.values(staff).filter(s=>onRoll(s,ym)).map(s=>s.code));
+  for(const c of Object.keys(ss))if(Object.values(ss[c]?.d||{}).some(Boolean))codes.add(c);
+  for(const p of pays)codes.add(p.code);
+  for(const c of Object.keys(ob||{}))if(ob[c])codes.add(c);
+  const rows=[];
+  for(const code of codes){const st=staff[code]||{code,name:ss[code]?.name||'',basic:0,unknown:true};
+    const d=ss[code]?.d||{};let P=0,H=0,L=0,W=0,U=0,off=0;const m=[];
+    for(let i=1;i<=D;i++){const rm=rollMark(st,ym,i);const v=rm||d[String(i).padStart(2,'0')]||'';m.push(v);
+      if(v=='P')P++;else if(v=='H')H++;else if(v=='L')L++;else if(v=='W')W++;else if(v=='-')off++;else if(i<=upto)U++}
+    // Staff with 'leave allowed' get 2 extra paid days when they lose no more than 3 days to leave (the LEAVE ALLOWED column in the S-Ledger).
+    const worked=P+H/2+W,allow=st.allow2&&worked>0&&worked>=D-3?2:0;
+    const rate=num0(st.basic)/30,days=worked+allow,total=r2(rate*days);
+    const mine=pays.filter(p=>p.code==code),paid=r2(mine.reduce((a,p)=>a+num0(p.amt),0)),adv=r2(mine.filter(p=>p.kind=='adv').reduce((a,p)=>a+num0(p.amt),0));
+    const extra=num0(adj?.extra?.[code]),bonus=num0(adj?.bonus?.[code]),debit=num0(adj?.debit?.[code]),o=num0(ob?.[code]);
+    const bal=r2(total+extra+bonus+o-paid-debit);
+    const flags=[];
+    if(st.unknown)flags.push('Not in the staff master');
+    if(U&&U<upto-off)flags.push(U+' day'+(U>1?'s':'')+' not marked');
+    if(U&&U>=upto-off&&!mine.length&&!o)flags.push('No attendance marked');
+    if(!num0(st.basic)&&!st.unknown&&days)flags.push('No basic salary');
+    if(bal<0)flags.push('Owes '+Math.round(-bal).toLocaleString('en-IN'));
+    rows.push({code,name:st.name||'',des:st.des||'',basic:num0(st.basic),m:m.join(','),P,H,L,W,U,allow,days,rate,total,extra,bonus,debit,ob:o,paid,adv,bal,flags,note:ss[code]?.note||'',pays:mine.length});
+  }
+  rows.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const T=k=>r2(rows.reduce((a,r)=>a+r[k],0));
+  return {oid,ym,D,rows,tot:{staff:rows.length,total:T('total'),extra:T('extra'),bonus:T('bonus'),debit:T('debit'),ob:T('ob'),paid:T('paid'),adv:T('adv'),bal:T('bal'),U:rows.reduce((a,r)=>a+r.U,0),flags:rows.filter(r=>r.flags.length).length}};
+}
+function num0(v){const n=parseFloat(v);return isFinite(n)?n:0}
+// Opening balances for a month: last month's approved close, else imported opening balances.
+function openingFor(oid,ym,close,obal){const c=close[oid+'_'+prevYm(ym)];if(c&&c.rows)return{src:'close',map:Object.fromEntries(Object.entries(c.rows).map(([k,v])=>[k,v.bal]))};
+  const o=obal[oid+'_'+ym];if(o&&o.rows)return{src:'import',map:{...o.rows}};return{src:'none',map:{}}}
+//LEDGER-END
+
+//APP-START
+// ---------- Supabase connection ----------
+const SUPA_URL='https://ulnfpqionngjlphehqah.supabase.co';
+const SUPA_KEY='sb_publishable_p-M_qQIU2JS5hFX0tUUY5w_WllM2E6U';
+const LOGIN_DOMAIN='payroll.local';
+const LIB={xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',autotable:'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',fflate:'https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js'};
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+const rs=n=>Math.round(n||0).toLocaleString('en-IN');
+const p2=n=>String(n).padStart(2,'0');
+const localDate=(d=new Date())=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const monthName=ym=>MONTHS[+ym.slice(5)-1]+' '+ym.slice(0,4);
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+const sid=(oid,code)=>oid+'_'+String(code).toUpperCase();
+const MARKN={P:'Present',H:'Half day',L:'Leave',W:'Week off','':'Not marked'};
+const STATUS={open:'Open',submitted:'Submitted',returned:'Returned to outlet',approved:'Approved'};
+const ROLEN={admin:'Admin',accounts:'Accounts',outlet:'Outlet'};
+const PERMN={attendance:'Attendance and week offs',leave:'Leave',payments:'Salary payments',advances:'Advances',remarks:'Remarks'};
+const when=t=>t?new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
+function banner(m,mint){const b=$('status');if(!m){b.hidden=true;return}b.textContent=m;b.className='banner'+(mint?' mint':'');b.hidden=false}
+const errMsg=e=>e?.message||e?.error_description||e?.error||String(e);
+
+const S={role:null,admin:false,prof:null,ym:localDate().slice(0,7),day:localDate(),cur:'',
+  outlets:{},staff:{},roster:[],months:{},close:{},adj:{},obal:{},cfg:{},locks:new Set(),users:{},feed:[],last:{}};
+let sb=null;
+
+// ---------- state from rows ----------
+const mdoc=(o,ym)=>S.months[o+'/'+ym]||(S.months[o+'/'+ym]={ym,outlet:o,status:'open',staff:{},pay:{}});
+const staffFromRow=r=>({id:sid(r.outlet_id,r.code),outlet:r.outlet_id,code:r.code,name:r.name,des:r.des||'',basic:+r.basic||0,join:r.join_date||'',exit:r.exit_date||'',active:r.active!==false,allow2:!!r.allow2});
+function applyMonth(r){Object.assign(mdoc(r.outlet_id,r.ym),{status:r.status,submittedAt:r.submitted_at,approvedAt:r.approved_at,returnNote:r.return_note||''})}
+function applySheet(r){mdoc(r.outlet_id,r.ym).staff[r.code]={d:r.d||{},note:r.note||''};seen(r.outlet_id,r.updated_at)}
+function applyPay(r){mdoc(r.outlet_id,r.ym).pay[r.id]={code:r.code,date:r.date,amt:+r.amt,kind:r.kind,mode:r.mode,ref:r.ref,note:r.note,del:r.deleted,at:Date.parse(r.created_at)};seen(r.outlet_id,r.updated_at||r.created_at)}
+function seen(o,t){if(t&&(!S.last[o]||t>S.last[o]))S.last[o]=t}
+function applyAdj(r){const k=r.outlet_id+'_'+r.ym,a=S.adj[k]||(S.adj[k]={extra:{},bonus:{},debit:{}});a.extra[r.code]=+r.extra;a.bonus[r.code]=+r.bonus;a.debit[r.code]=+r.debit}
+function applyOb(r){const k=r.outlet_id+'_'+r.ym,o=S.obal[k]||(S.obal[k]={rows:{},manual:{}});delete o.rows[r.code];delete o.manual[r.code];(r.src=='manual'?o.manual:o.rows)[r.code]=+r.amount}
+function applyClose(r){const k=r.outlet_id+'_'+r.ym,c=S.close[k]||(S.close[k]={rows:{}});c.rows[r.code]={name:r.name,days:+r.days,total:+r.total,extra:+r.extra,bonus:+r.bonus,debit:+r.debit,ob:+r.ob,paid:+r.paid,adv:+r.adv,bal:+r.bal}}
+
+// ---------- reads ----------
+async function all(mk){const out=[];for(let i=0;;i+=1000){const{data,error}=await mk().range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)return out}}
+async function loadBase(){
+  const acc=S.role=='accounts';
+  const [outs,cfg,locks]=await Promise.all([all(()=>sb.from('outlets').select('*').order('id')),all(()=>sb.from('settings').select('*').order('key')),all(()=>sb.from('period_locks').select('*').order('ym'))]);
+  S.outlets=Object.fromEntries(outs.map(o=>[o.id,{id:o.id,name:o.name,order:o.ord,active:o.active}]));
+  S.cfg=Object.fromEntries(cfg.map(c=>[c.key,c.value]));S.locks=new Set(locks.map(l=>l.ym));
+  if(acc){const [st,us,fd]=await Promise.all([all(()=>sb.from('staff').select('*').order('outlet_id').order('code')),all(()=>sb.from('profiles').select('*').order('username')),
+      sb.from('audit_log').select('*').neq('tbl','session').order('id',{ascending:false}).limit(40)]);
+    S.staff=Object.fromEntries(st.map(r=>{const s=staffFromRow(r);return[s.id,s]}));S.users=Object.fromEntries(us.map(u=>[u.id,u]));S.feed=fd.data||[]}
+  else await loadRoster()}
+async function loadRoster(){const{data,error}=await sb.rpc('my_roster');if(error)throw error;
+  S.roster=data.map(r=>({code:r.code,name:r.name,des:r.des||'',join:r.join_date||'',exit:r.exit_date||'',active:r.active!==false}));render()}
+let monthTok=0;
+async function loadMonth(){const ym=S.ym,pv=prevYm(ym),tok=++monthTok,acc=S.role=='accounts';
+  const f=(t,sel,ord)=>()=>{let q=sb.from(t).select(sel).eq('ym',ym);if(!acc)q=q.eq('outlet_id',S.cur);for(const o of ord)q=q.order(o);return q};
+  try{
+    const jobs=[all(f('months','*',['outlet_id'])),all(f('sheets','outlet_id,ym,code,d,note,updated_at',['outlet_id','code'])),all(f('payments','*',['id']))];
+    if(acc)jobs.push(all(f('adj','*',['outlet_id','code'])),all(f('obal','*',['outlet_id','code'])),all(()=>sb.from('closes').select('*').in('ym',[pv,ym]).order('outlet_id').order('ym').order('code')));
+    const [ms,sh,pa,ad=[],ob=[],cl=[]]=await Promise.all(jobs);if(tok!=monthTok)return;
+    for(const k of Object.keys(S.months))if(k.endsWith('/'+ym))delete S.months[k];
+    for(const k of Object.keys(S.adj))if(k.endsWith('_'+ym))delete S.adj[k];
+    for(const k of Object.keys(S.obal))if(k.endsWith('_'+ym))delete S.obal[k];
+    S.close={};S.last={};
+    ms.forEach(applyMonth);sh.forEach(applySheet);pa.forEach(applyPay);ad.forEach(applyAdj);ob.forEach(applyOb);cl.forEach(applyClose);
+    S.loadedYm=ym;banner('');render()}
+  catch(e){banner('Could not load '+monthName(ym)+': '+errMsg(e))}}
+
+// ---------- live updates ----------
+let chan=null;const pendSheet=new Set();
+function subscribe(){if(chan)sb.removeChannel(chan);const acc=S.role=='accounts',ym=S.ym;
+  chan=sb.channel('pay-'+ym+'-'+Date.now());
+  const on=(table,filter,event='*')=>chan.on('postgres_changes',{event,schema:'public',table,...(filter?{filter}:{})},p=>onChange(table,p));
+  if(acc){on('sheets','ym=eq.'+ym);on('payments','ym=eq.'+ym);on('months','ym=eq.'+ym);on('adj','ym=eq.'+ym);on('obal','ym=eq.'+ym);on('closes');on('staff');on('outlets');on('profiles');on('audit_log',null,'INSERT')}
+  else{const f='outlet_id=eq.'+S.cur;on('sheets',f);on('payments',f);on('months',f);on('profiles','id=eq.'+S.prof.id)}
+  on('period_locks');on('settings');
+  chan.subscribe(st=>{$('live').classList.toggle('on',st=='SUBSCRIBED');$('live').title=st=='SUBSCRIBED'?'Live: changes appear as they happen':'Reconnecting…';
+    if(st=='SUBSCRIBED'&&S.loadedYm&&S.wasDown){S.wasDown=false;loadMonth()}if(st=='CHANNEL_ERROR'||st=='TIMED_OUT'||st=='CLOSED')S.wasDown=true})}
+function onChange(t,p){const r=p.new&&Object.keys(p.new).length?p.new:null,o=p.old||{},del=p.eventType=='DELETE';
+  switch(t){
+    case 'sheets':if(r&&r.ym==S.ym&&!pendSheet.has(r.outlet_id+'|'+r.ym+'|'+r.code))applySheet(r);break;
+    case 'payments':if(r&&r.ym==S.ym)applyPay(r);break;
+    case 'months':if(r)applyMonth(r);break;
+    case 'adj':if(r)applyAdj(r);break;
+    case 'obal':if(r)applyOb(r);else if(del){const ob=S.obal[o.outlet_id+'_'+o.ym];if(ob){delete ob.rows[o.code];delete ob.manual[o.code]}}break;
+    case 'closes':if(r&&[S.ym,prevYm(S.ym)].includes(r.ym))applyClose(r);else if(del){const c=S.close[o.outlet_id+'_'+o.ym];if(c)delete c.rows[o.code]}break;
+    case 'staff':if(r)S.staff[sid(r.outlet_id,r.code)]=staffFromRow(r);else if(del)delete S.staff[sid(o.outlet_id,o.code)];break;
+    case 'outlets':if(r)S.outlets[r.id]={id:r.id,name:r.name,order:r.ord,active:r.active};break;
+    case 'profiles':if(r){S.users[r.id]=r;if(r.id==S.prof.id){S.prof=r;if(!r.active)return signOut('This login has been deactivated.');if(S.role=='outlet'&&r.outlet_id!=S.cur)location.reload()}}break;
+    case 'period_locks':if(r)S.locks.add(r.ym);else if(del)S.locks.delete(o.ym);break;
+    case 'settings':if(r)S.cfg[r.key]=r.value;break;
+    case 'audit_log':if(r&&r.tbl!='session'){S.feed.unshift(r);S.feed.length=Math.min(S.feed.length,60);if(view=='activity'&&matchAct(r)){act.rows.unshift(r);drawAct()}}break}
+  render()}
+
+// ---------- writes ----------
+let inflight=0;
+function saving(d){inflight+=d;$('saveNote').textContent=inflight?'Saving…':'All changes saved'}
+async function call(fn,args,quiet){saving(1);try{const{data,error}=await sb.rpc(fn,args);if(error)throw error;return data}
+  catch(e){toast(errMsg(e));if(!quiet)loadMonth();throw e}finally{saving(-1)}}
+async function write(p){saving(1);try{const{data,error}=await p;if(error)throw error;return data}catch(e){toast('Could not save: '+errMsg(e));throw e}finally{saving(-1)}}
+let mq={},mt=0;
+function queueMarks(code,patch){const o=S.cur,ym=S.ym,k=o+'|'+ym;const b=mq[k]||(mq[k]={});const it=b[code]||(b[code]={code,d:{}});
+  if(patch.d)Object.assign(it.d,patch.d);if('note' in patch)it.note=patch.note;pendSheet.add(k+'|'+code);clearTimeout(mt);mt=setTimeout(flushMarks,350)}
+async function flushMarks(){const q=mq;mq={};for(const[k,b]of Object.entries(q)){const[o,ym]=k.split('|');const items=Object.values(b);
+  try{await call('set_marks',{p_outlet:o,p_ym:ym,p_items:items})}catch{}finally{for(const it of items)pendSheet.delete(k+'|'+it.code)}}}
+addEventListener('beforeunload',e=>{if(inflight||Object.keys(mq).length){flushMarks();e.preventDefault();e.returnValue=''}});
+
+// ---------- context ----------
+const sheetOf=(oid,ym=S.ym)=>S.months[oid+'/'+ym]||null;
+function roster(oid=S.cur){if(S.role=='outlet')return S.roster.map(s=>({...s}));
+  return Object.values(S.staff).filter(s=>s.outlet==oid).map(s=>({code:s.code,name:s.name,des:s.des,join:s.join,exit:s.exit,active:s.active}))}
+function staffMap(oid){const m={};for(const s of Object.values(S.staff))if(s.outlet==oid)m[s.code]=s;return m}
+const rosterOn=(oid=S.cur,ym=S.ym)=>roster(oid).filter(s=>onRoll(s,ym)).sort((a,b)=>a.name.localeCompare(b.name));
+function statusOf(oid,ym=S.ym){return sheetOf(oid,ym)?.status||'open'}
+const locked=(ym=S.ym)=>S.locks.has(ym);
+function editable(){if(locked())return false;const st=statusOf(S.cur);return S.role=='accounts'?st!='approved':(st=='open'||st=='returned')}
+const can=k=>S.role=='accounts'||S.prof?.perms?.[k]!==false;
+const allowedMarks=()=>[...(can('attendance')?['P','H']:[]),...(can('leave')?['L']:[]),...(can('attendance')?['W']:[])];
+function lockMsg(){return locked()?'Payroll for '+monthName(S.ym)+' is locked by Accounts.':S.role=='accounts'?'This month is approved. Reopen it in the S-Ledger to change it.':statusOf(S.cur)=='approved'?'Accounts has approved this month, so it is locked.':'This month is submitted. Ask Accounts to return it to make changes.'}
+function patchMonth(code,patch){if(!S.cur)return toast('Pick an outlet first');if(!editable())return toast(lockMsg());
+  const m=mdoc(S.cur,S.ym),s=m.staff[code]||(m.staff[code]={d:{},note:''});
+  if(patch.d)for(const[k,v]of Object.entries(patch.d)){if(v)s.d[k]=v;else delete s.d[k]}if('note' in patch)s.note=patch.note;
+  queueMarks(code,patch);render()}
+function setMark(code,ds,v){patchMonth(code,{d:{[ds.slice(8)]:v}})}
+const markOf=(code,dd,sh=sheetOf(S.cur))=>sh?.staff?.[code]?.d?.[dd]||'';
+function openingOf(oid,ym){const c=S.close[oid+'_'+prevYm(ym)],o=S.obal[oid+'_'+ym]||{rows:{},manual:{}};let src='none',map={};
+  if(c&&Object.keys(c.rows).length){src='close';map=Object.fromEntries(Object.entries(c.rows).map(([k,v])=>[k,v.bal]))}
+  else if(Object.keys(o.rows).length){src='import';map={...o.rows}}
+  for(const[k,v]of Object.entries(o.manual))map[k]=v;return{src,map,manual:o.manual}}
+
+// ---------- start ----------
+(async()=>{
+  if(!window.supabase){show('wait');$('v-wait').innerHTML='<div class="empty"><h2>Could not connect</h2><p class="mute">The app could not load. Check the internet connection and reload the page.</p></div>';return}
+  sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'staff-payroll-auth'}});
+  const{data:{session}}=await sb.auth.getSession();
+  if(session)start(session.user,false);else{show('login');setTimeout(()=>{if(document.activeElement===document.body)$('lu').focus()},50)}
+})();
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const u=$('lu').value.trim().toLowerCase(),pw=$('lp').value;$('lerr').textContent='';$('lgo').disabled=true;
+  const email=u.includes('@')?u:u+'@'+LOGIN_DOMAIN;
+  const{data,error}=await sb.auth.signInWithPassword({email,password:pw});$('lgo').disabled=false;
+  if(error){$('lerr').textContent=/banned/i.test(error.message)?'This login has been deactivated. Ask Accounts.':/invalid/i.test(error.message)?'Wrong username or password.':error.message;return}
+  $('lp').value='';start(data.user,true)});
+async function start(user,fresh){show('wait');
+  const{data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  if(error){banner('Could not open your profile: '+errMsg(error));return}
+  if(!p||!p.active)return signOut(p?'This login has been deactivated. Ask Accounts.':'This login has no access yet. Ask Accounts.');
+  S.prof=p;S.role=p.role=='outlet'?'outlet':'accounts';S.admin=p.role=='admin';if(S.role=='outlet')S.cur=p.outlet_id;
+  if(fresh)sb.rpc('log_login').then(()=>{});
+  $('meBox').hidden=false;$('meBtn').textContent=p.full_name||p.username;
+  try{await loadBase()}catch(e){banner('Could not load: '+errMsg(e));return}
+  $('whoTag').textContent=S.role=='outlet'?'· '+(S.outlets[S.cur]?.name||''):'· '+ROLEN[p.role];
+  buildNav();route();await loadMonth();subscribe();
+  if(S.role=='outlet'){addEventListener('focus',()=>loadRoster().catch(()=>{}));setInterval(()=>loadRoster().catch(()=>{}),180000)}}
+async function signOut(msg){try{await sb.auth.signOut()}catch{}S.role=null;if(chan)sb.removeChannel(chan);$('nav').innerHTML='';$('ctx').hidden=true;$('meBox').hidden=true;$('whoTag').textContent='';
+  show('login');$('lerr').textContent=msg||'';location.hash=''}
+$('meBtn').addEventListener('click',()=>{const p=S.prof;
+  $('dlgForm').innerHTML=`<h3>${esc(p.full_name||p.username)}</h3><p class="note">Username <b>${esc(p.username)}</b> · ${ROLEN[p.role]}${p.outlet_id?' · '+esc(S.outlets[p.outlet_id]?.name||p.outlet_id):''}</p>
+   <label style="margin-top:10px">New password<input type="password" id="np1" autocomplete="new-password" minlength="8"></label><label style="margin-top:8px">Type it again<input type="password" id="np2" autocomplete="new-password"></label>
+   <div class="row" style="margin-top:14px"><button value="out" class="ghost" formnovalidate>Sign out</button><span class="sp"></span><button value="x" class="ghost" formnovalidate>Close</button><button value="pw">Change password</button></div>`;
+  const d=$('dlg');d.returnValue='';d.showModal();d.onclose=async()=>{if(d.returnValue=='out')return signOut();if(d.returnValue!='pw')return;
+    const a=$('np1').value,b=$('np2').value;if(a.length<8)return toast('The password needs at least 8 characters');if(a!=b)return toast('The two passwords are different');
+    const{error}=await sb.auth.updateUser({password:a});toast(error?errMsg(error):'Password changed')}});
+
+// ---------- navigation ----------
+const NAV={accounts:[['outlets','Outlets'],['ledger','S-Ledger'],['today','Attendance'],['month','Month sheet'],['pay','Payments'],['staff','Staff'],['reports','Reports'],['activity','Activity'],['users','Users'],['setup','Setup']],
+  outlet:[['today','Today'],['month','Month sheet'],['pay','Payments'],['submit','Submit']]};
+const navFor=()=>NAV[S.role].filter(([h])=>(h!='users'||S.admin)&&(h!='pay'||can('payments')||can('advances')));
+function buildNav(){$('nav').innerHTML=navFor().map(([h,t])=>`<a href="#${h}">${t}</a>`).join('');$('ctx').hidden=false;$('outletPick').hidden=S.role!='accounts';
+  document.querySelectorAll('.acc-only').forEach(e=>e.hidden=S.role!='accounts')}
+function show(v){document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id=='v-'+v))}
+let view='wait';
+function route(){if(!S.role)return;const h=location.hash.slice(1),ok=navFor().map(x=>x[0]);view=ok.includes(h)?h:ok[0];
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+view));if(view=='activity')loadAct(true);render()}
+addEventListener('hashchange',route);
+
+$('ym').value=S.ym;
+$('ym').addEventListener('change',e=>{if(!e.target.value)return;S.ym=e.target.value;if(S.day.slice(0,7)!=S.ym)S.day=S.ym+'-01';flushMarks();loadMonth();subscribe();render()});
+$('oSel').addEventListener('change',e=>{S.cur=e.target.value;render()});
+$('day').addEventListener('change',e=>{const v=e.target.value;if(!v)return;S.day=v;if(v.slice(0,7)!=S.ym){$('ym').value=v.slice(0,7);$('ym').dispatchEvent(new Event('change'))}else render()});
+
+// ---------- render ----------
+let rq=0;function render(){if(rq||!S.role)return;rq=requestAnimationFrame(()=>{rq=0;draw()})}
+function draw(){
+  $('coName').textContent=S.cfg.company||'Staff payroll';
+  if(S.role=='accounts'){const os=outletList();if(!S.cur||!S.outlets[S.cur])S.cur=os[0]?.id||'';
+    const sel=$('oSel');const opts=os.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')||'<option value="">No outlets yet</option>';
+    if(sel.dataset.o!=opts){sel.innerHTML=opts;sel.dataset.o=opts}sel.value=S.cur}
+  const st=statusOf(S.cur),pill=$('stPill');pill.textContent=S.cur?STATUS[st]:'';pill.className='pill'+(st=='approved'?' ok':st=='submitted'?' m':'');
+  const wide=['outlets','staff','reports','setup','activity','users'].includes(view);
+  $('outletPick').hidden=S.role!='accounts'||wide;pill.hidden=S.role=='accounts'&&wide;$('lockPill').hidden=!locked();
+  show(view);({today:dToday,month:dMonth,pay:dPay,submit:dSubmit,outlets:dOutlets,ledger:dLedger,staff:dStaff,reports:dReports,setup:dSetup,users:dUsers,activity:drawAct})[view]?.()}
+const outletList=()=>Object.values(S.outlets).sort((a,b)=>(a.order??999)-(b.order??999)||a.name.localeCompare(b.name));
+function needOutlet(el){if(S.cur)return false;el.innerHTML='<div class="empty"><h3>No outlet yet</h3><p class="mute">Add your outlets on the Outlets page first.</p></div>';return true}
+
+// TODAY
+function dToday(){const list=rosterOn();$('day').value=S.day;$('day').min=S.ym+'-01';$('day').max=S.ym+'-'+p2(dimOf(S.ym));const dd=S.day.slice(8),lock=!editable(),AM=allowedMarks();
+  $('tTitle').textContent=new Date(S.day+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  $('tLock').hidden=!lock;$('tLock').textContent=lockMsg();$('allP').disabled=lock||!can('attendance');
+  const c={P:0,H:0,L:0,W:0,'':0},el=$('tList');if(S.role=='accounts'&&needOutlet(el))return;
+  const pay=can('payments')||can('advances'),rem=can('remarks');
+  if(!list.length){el.innerHTML='<div class="empty"><p>No staff on the roll for this outlet in '+monthName(S.ym)+'.</p><p class="note">'+(S.role=='accounts'?'Add staff or import them on the Staff page.':'Accounts adds staff to your outlet.')+'</p></div>'}
+  else el.innerHTML=list.map(s=>{const off=rollMark(s,S.ym,+dd);const v=markOf(s.code,dd);c[off?'':v]+=off?0:1;
+    return `<div class="trow"><div class="who"><b>${esc(s.name)}</b><span>${esc(s.code)} · ${esc(s.des||'')}</span></div>
+    <div class="seg" data-code="${esc(s.code)}">${off?'<span class="note">Not on the roll this day</span>':['P','H','L','W'].map(k=>`<button class="${v==k?'on '+k:''}" data-v="${k}" aria-pressed="${v==k}" ${lock||!AM.includes(k)?'disabled':''} title="${MARKN[k]}">${k}</button>`).join('')}</div>
+    <div class="row" style="justify-content:end"><input class="tnote" data-code="${esc(s.code)}" placeholder="Remark for the month" value="${esc(sheetOf(S.cur)?.staff?.[s.code]?.note||'')}" ${lock||!rem?'disabled':''}>${pay?`<button class="ghost" data-pay="${esc(s.code)}" ${lock?'disabled':''}>₹ Pay</button>`:''}</div></div>`}).join('');
+  $('tP').textContent=c.P+c.H/2;$('tOf').textContent=`of ${list.length} staff`;
+  $('tCounts').innerHTML=[['P','Present'],['H','Half day'],['L','Leave'],['W','Week off'],['','Not marked']].map(([k,l])=>`<div><b>${c[k]}</b><span>${l}</span></div>`).join('')}
+$('tList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pay){payDialog(b.dataset.pay);return}
+  const code=b.closest('.seg')?.dataset.code;if(!code)return;const cur=markOf(code,S.day.slice(8));
+  if(cur&&!allowedMarks().includes(cur))return toast('You are not allowed to change this mark');setMark(code,S.day,cur==b.dataset.v?'':b.dataset.v)});
+$('tList').addEventListener('change',e=>{if(e.target.classList.contains('tnote'))patchMonth(e.target.dataset.code,{note:e.target.value.trim()})});
+$('allP').addEventListener('click',()=>{const dd=S.day.slice(8);let n=0;for(const s of rosterOn())if(!rollMark(s,S.ym,+dd)&&!markOf(s.code,dd)){patchMonth(s.code,{d:{[dd]:'P'}});n++}
+  toast(n?n+' marked present':'Everyone is already marked')});
+
+// MONTH GRID
+function dMonth(){const el=$('grid'),D=dimOf(S.ym),list=rosterOn(),lock=!editable(),AM=allowedMarks();
+  if(S.role=='accounts'&&!S.cur){el.innerHTML='<tr><td>Add an outlet first.</td></tr>';return}
+  const opts=list.map(s=>`<option value="${esc(s.code)}">${esc(s.name)} (${esc(s.code)})</option>`).join('');if($('rgStaff').dataset.o!=opts){$('rgStaff').innerHTML=opts;$('rgStaff').dataset.o=opts}
+  const mo=[...['L','W','P','H'].filter(k=>AM.includes(k)).map(k=>`<option value="${k}">${MARKN[k]}</option>`),'<option value="">Clear</option>'].join('');if($('rgMark').dataset.o!=mo){$('rgMark').innerHTML=mo;$('rgMark').dataset.o=mo}
+  $('rgForm').querySelector('button').disabled=lock;
+  for(const i of['rgFrom','rgTo']){$(i).min=S.ym+'-01';$(i).max=S.ym+'-'+p2(D)}
+  const wd=d=>new Date(S.ym+'-'+p2(d)+'T00:00').getDay();
+  let h='<thead><tr><th style="text-align:left;padding:4px 8px">Staff</th>';for(let d=1;d<=D;d++)h+=`<th class="${wd(d)==0?'we':''}">${d}<br><span class="note">${'SMTWTFS'[wd(d)]}</span></th>`;
+  h+='<th>P</th><th>H</th><th>L</th><th>W</th><th>Days</th></tr></thead><tbody>';
+  for(const s of list){let P=0,H=0,L=0,W=0;h+=`<tr><td class="nm">${esc(s.name)}<br><span class="note">${esc(s.code)}</span></td>`;
+    for(let d=1;d<=D;d++){const off=rollMark(s,S.ym,d),v=off?'-':markOf(s.code,p2(d));if(v=='P')P++;if(v=='H')H++;if(v=='L')L++;if(v=='W')W++;
+      h+=off?'<td class="c-off">–</td>':`<td class="c-${v}"><button data-c="${esc(s.code)}" data-d="${p2(d)}" ${lock?'disabled':''} aria-label="${esc(s.name)} day ${d}: ${MARKN[v]}">${v||'·'}</button></td>`}
+    h+=`<td>${P}</td><td>${H}</td><td>${L}</td><td>${W}</td><td><b>${P+H/2+W}</b></td></tr>`}
+  if(!list.length)h+=`<tr><td class="nm" colspan="${D+6}">No staff on the roll this month.</td></tr>`;
+  el.innerHTML=h+'</tbody>'}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const v=markOf(b.dataset.c,b.dataset.d),AM=allowedMarks();
+  if(v&&!AM.includes(v))return toast('You are not allowed to change this mark');const cy=['',...['P','H','L','W'].filter(k=>AM.includes(k))];
+  setMark(b.dataset.c,S.ym+'-'+b.dataset.d,cy[(cy.indexOf(v)+1)%cy.length])});
+$('rgForm').addEventListener('submit',e=>{e.preventDefault();const code=$('rgStaff').value,a=$('rgFrom').value,b=$('rgTo').value||a,v=$('rgMark').value;
+  if(!code)return toast('Pick a staff member');if(b<a)return toast('“To” must be on or after “From”');if(a.slice(0,7)!=S.ym||b.slice(0,7)!=S.ym)return toast('Both dates must be in '+monthName(S.ym));
+  const s=roster().find(x=>x.code==code)||{},d={},AM=allowedMarks();for(let i=+a.slice(8);i<=+b.slice(8);i++){const cur=markOf(code,p2(i));if(!rollMark(s,S.ym,i)&&(!cur||AM.includes(cur)))d[p2(i)]=v}
+  patchMonth(code,{d});toast(`${MARKN[v]} marked for ${Object.keys(d).length} day${Object.keys(d).length==1?'':'s'}`)});
+
+// PAYMENTS
+function kindOpts(sel){return[['pay','Salary payment'],['adv','Advance']].filter(([k])=>can(k=='pay'?'payments':'advances')).map(([k,l])=>`<option value="${k}" ${sel==k?'selected':''}>${l}</option>`).join('')}
+function payList(oid=S.cur){return Object.entries(sheetOf(oid)?.pay||{}).filter(([,p])=>p&&p.code&&!p.del).map(([id,p])=>({...p,id})).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0))}
+function dPay(){const o=rosterOn().map(s=>`<option value="${esc(s.code)}">${esc(s.name)} (${esc(s.code)})</option>`).join('');if($('pStaff').dataset.o!=o){$('pStaff').innerHTML=o;$('pStaff').dataset.o=o}
+  const ko=kindOpts();if($('pKind').dataset.o!=ko){$('pKind').innerHTML=ko;$('pKind').dataset.o=ko}
+  if(!$('pDate').value||$('pDate').value.slice(0,7)!=S.ym)$('pDate').value=S.day.slice(0,7)==S.ym?S.day:S.ym+'-01';
+  $('pDate').min=S.ym+'-01';$('pDate').max=S.ym+'-'+p2(dimOf(S.ym));const lock=!editable();$('payForm').querySelector('button').disabled=lock;
+  const nm=Object.fromEntries(roster().map(s=>[s.code,s.name])),ps=payList();
+  const T=k=>ps.filter(p=>!k||p.kind==k).reduce((a,p)=>a+(+p.amt||0),0);
+  $('payKp').innerHTML=`<div><b>${inr(T())}</b><span>Paid in ${monthName(S.ym)}</span></div><div><b>${inr(T('pay'))}</b><span>Salary payments</span></div><div><b>${inr(T('adv'))}</b><span>Advances</span></div><div><b>${ps.length}</b><span>Entries</span></div>`;
+  const mayEdit=p=>!lock&&can(p.kind=='adv'?'advances':'payments');
+  $('payTbl').innerHTML='<thead><tr><th>Date</th><th>Staff</th><th>Type</th><th class="n">Amount</th><th>Paid by</th><th>Ref</th><th>Remark</th><th></th></tr></thead><tbody>'+
+   (ps.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(nm[p.code]||'')} <span class="note">${esc(p.code)}</span></td><td>${p.kind=='adv'?'<span class="pill m">Advance</span>':'Payment'}</td><td class="n">${inr(p.amt)}</td><td>${esc(p.mode||'')}</td><td>${esc(p.ref||'')}</td><td>${esc(p.note||'')}</td><td>${mayEdit(p)?`<button class="ghost" data-ed="${esc(p.id)}">Edit</button> <button class="ghost" data-del="${esc(p.id)}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="mute">No payments this month yet.</td></tr>')+'</tbody>'}
+$('payForm').addEventListener('submit',e=>{e.preventDefault();addPay({date:$('pDate').value,code:$('pStaff').value,kind:$('pKind').value,amt:+$('pAmt').value,mode:$('pMode').value,ref:$('pRef').value.trim(),note:$('pNote').value.trim()},()=>{$('pAmt').value='';$('pRef').value='';$('pNote').value='';$('pAmt').focus()})});
+async function addPay(p,done){if(!p.code)return toast('Pick a staff member');if(!(p.amt>0))return toast('Type the amount');if(p.date.slice(0,7)!=S.ym)return toast('The date must be in '+monthName(S.ym));
+  if(!p.kind)return toast('You are not allowed to add payments');if(!editable())return toast(lockMsg());
+  const oid=S.cur,ym=S.ym;done&&done();
+  try{const id=await call('save_payment',{p:{...p,id:p.id||null,outlet_id:oid,ym}},true);
+    mdoc(oid,ym).pay[id]={...(mdoc(oid,ym).pay[id]||{}),...p,id:undefined,del:false,at:mdoc(oid,ym).pay[id]?.at||Date.now()};
+    toast(`${p.kind=='adv'?'Advance':'Payment'} of ${inr(p.amt)} ${p.id?'updated':'added'}`);render()}catch{}}
+$('payTbl').addEventListener('click',e=>{const del=e.target.closest('[data-del]')?.dataset.del,ed=e.target.closest('[data-ed]')?.dataset.ed;
+  if(del)confirmDlg('Delete this payment?','Delete',async()=>{try{await call('delete_payment',{p_id:del},true);const p=sheetOf(S.cur)?.pay?.[del];if(p)p.del=true;toast('Deleted');render()}catch{}});
+  if(ed){const p=sheetOf(S.cur)?.pay?.[ed];if(p)payDialog(p.code,{...p,id:ed})}});
+function payDialog(code,p){const s=roster().find(x=>x.code==code)||{name:code};p=p||{};const ko=kindOpts(p.kind);if(!ko)return toast('You are not allowed to add payments');
+  $('dlgForm').innerHTML=`<h3>${p.id?'Edit payment for ':'Pay '}${esc(s.name)}</h3><div class="grid" style="margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))"><label>Amount (₹)<input type="number" id="qAmt" min="1" required inputmode="numeric" value="${esc(p.amt??'')}"></label><label>Type<select id="qKind">${ko}</select></label><label>Date<input type="date" id="qDate" value="${esc(p.date||S.day)}" min="${S.ym}-01" max="${S.ym}-${p2(dimOf(S.ym))}"></label><label>Paid by<select id="qMode">${['Cash','Bank','Food bill','Room rent','Other'].map(m=>`<option ${p.mode==m?'selected':''}>${m}</option>`).join('')}</select></label><label>Voucher / ref<input id="qRef" value="${esc(p.ref||'')}"></label><label>Remark<input id="qNote" value="${esc(p.note||'')}"></label></div><div class="row"><span class="sp"></span><button value="x" class="ghost" formnovalidate>Cancel</button><button value="ok" id="qOk">${p.id?'Save':'Add'}</button></div>`;
+  const d=$('dlg');d.returnValue='';d.showModal();$('qAmt').focus();d.onclose=()=>{if(d.returnValue=='ok')addPay({id:p.id,date:$('qDate').value,code,kind:$('qKind').value,amt:+$('qAmt').value,mode:$('qMode').value,ref:$('qRef').value.trim(),note:$('qNote').value.trim()})}}
+function confirmDlg(msg,ok,fn,input){$('dlgForm').innerHTML=`<p>${esc(msg)}</p>${input?`<textarea id="cIn" placeholder="${esc(input)}" style="min-height:80px"></textarea>`:''}<div class="row" style="margin-top:12px"><span class="sp"></span><button value="x" class="ghost" formnovalidate>Cancel</button><button value="ok">${esc(ok)}</button></div>`;
+  const d=$('dlg');d.returnValue='';d.showModal();d.onclose=()=>{if(d.returnValue=='ok')fn(input?$('cIn').value.trim():undefined)};return false}
+
+// SUBMIT (outlet)
+function dSubmit(){const el=$('subBody'),sh=sheetOf(S.cur),st=statusOf(S.cur),D=dimOf(S.ym),list=rosterOn();
+  const today=localDate(),last=S.ym<today.slice(0,7)?D:Math.min(D,+today.slice(8));
+  const gaps=list.map(s=>{const miss=[];for(let d=1;d<=last;d++)if(!rollMark(s,S.ym,d)&&!markOf(s.code,p2(d)))miss.push(d);return{s,miss}}).filter(x=>x.miss.length);
+  const pays=payList();
+  let h=`<div class="kp"><div><b>${list.length}</b><span>Staff</span></div><div><b>${pays.length}</b><span>Payments</span></div><div><b>${inr(pays.reduce((a,p)=>a+(+p.amt||0),0))}</b><span>Paid</span></div><div class="${gaps.length?'warn':''}"><b>${gaps.length}</b><span>Staff with unmarked days</span></div></div>`;
+  if(st=='returned'&&sh?.returnNote)h+=`<div class="banner">Accounts returned this month: ${esc(sh.returnNote)}</div>`;
+  if(locked())h+=`<div class="banner">${esc(lockMsg())}</div>`;
+  if(gaps.length)h+='<div class="panel"><h3>Days not marked yet</h3><ul>'+gaps.map(g=>`<li><b>${esc(g.s.name)}</b> (${esc(g.s.code)}): ${g.miss.join(', ')}</li>`).join('')+'</ul><p class="note">Mark them on the Month sheet before submitting.</p></div>';
+  if((st=='open'||st=='returned')&&!locked())h+=`<button class="mint" id="doSubmit" ${gaps.length?'disabled':''}>Submit ${monthName(S.ym)} to Accounts</button>${gaps.length?'':' <span class="note">After submitting, the month is locked until Accounts approves or returns it.</span>'}`;
+  else if(st!='open'&&st!='returned')h+=`<div class="banner mint">${st=='approved'?'Accounts has approved '+monthName(S.ym)+'.':'Submitted on '+when(sh?.submittedAt)+'. Accounts is checking it.'}</div>`;
+  el.innerHTML=h}
+$('subBody').addEventListener('click',e=>{if(e.target.id=='doSubmit')confirmDlg(`Submit ${monthName(S.ym)} to Accounts? You won't be able to change it afterwards.`,'Submit',async()=>{
+  await flushMarks();try{await call('submit_month',{p_outlet:S.cur,p_ym:S.ym},true);Object.assign(mdoc(S.cur,S.ym),{status:'submitted',submittedAt:new Date().toISOString()});toast('Submitted');render()}catch{}})});
+
+// ---------- Accounts ----------
+function ledgerFor(oid,ym=S.ym){const ob=openingOf(oid,ym);const t=localDate(),upto=ym==t.slice(0,7)?+t.slice(8):ym>t.slice(0,7)?0:undefined;const L=computeLedger(oid,ym,staffMap(oid),sheetOf(oid,ym),S.adj[oid+'_'+ym]||{},ob.map,upto);L.obSrc=ob.src;L.manual=ob.manual;return L}
+function outletRows(){return outletList().map(o=>{const L=ledgerFor(o.id);return{o,L,st:statusOf(o.id),logins:Object.values(S.users).filter(u=>u.outlet_id==o.id&&u.active).length}})}
+function dOutlets(){const rs=outletRows(),T=k=>rs.reduce((a,r)=>a+r.L.tot[k],0);
+  $('oKp').innerHTML=`<div><b>${rs.length}</b><span>Outlets · ${monthName(S.ym)}</span></div><div class="${rs.some(r=>r.st=='submitted')?'warn':''}"><b>${rs.filter(r=>r.st=='submitted').length}</b><span>Waiting for approval</span></div><div><b>${rs.filter(r=>r.st=='approved').length}</b><span>Approved</span></div><div><b>${inr(T('total'))}</b><span>Salary earned</span></div><div><b>${inr(T('paid'))}</b><span>Paid</span></div><div><b>${inr(T('bal'))}</b><span>Balance due</span></div>`;
+  $('oTbl').innerHTML='<thead><tr><th>Outlet</th><th>Status</th><th>Last entry</th><th class="n">Logins</th><th class="n">Staff</th><th class="n">Unmarked days</th><th class="n">Salary</th><th class="n">Paid</th><th class="n">Balance</th><th class="n">Flags</th></tr></thead><tbody>'+
+    (rs.map(r=>`<tr class="ex" data-o="${esc(r.o.id)}"><td><b>${esc(r.o.name)}</b></td><td><span class="pill ${r.st=='approved'?'ok':r.st=='submitted'?'m':''}">${STATUS[r.st]}</span></td><td>${esc(when(S.last[r.o.id]))}</td><td class="n">${r.logins||'<span class="mute">none</span>'}</td><td class="n">${r.L.tot.staff}</td><td class="n">${r.L.tot.U}</td><td class="n">${inr(r.L.tot.total)}</td><td class="n">${inr(r.L.tot.paid)}</td><td class="n">${inr(r.L.tot.bal)}</td><td class="n">${r.L.tot.flags||''}</td></tr>`).join('')||'<tr><td colspan="10" class="mute">No outlets yet. Add one below.</td></tr>')+'</tbody>';
+  $('feed').innerHTML=S.feed.slice(0,25).map(a=>`<li>${esc(describe(a))}<span>${esc(when(a.at))} · ${esc(a.username||'system')}${a.outlet_id?' · '+esc(S.outlets[a.outlet_id]?.name||a.outlet_id):''}</span></li>`).join('')||'<li class="mute">No entries yet.</li>';
+  const lk=locked();$('lockPanel').innerHTML=`<h3>Payroll lock · ${monthName(S.ym)}</h3><p class="note">${lk?'Locked: nobody can change attendance, payments or balances for this month.':'Open: outlets can enter until they submit, and Accounts can correct until approval.'}</p><button class="${lk?'ghost':''}" id="lockBtn">${lk?'Unlock '+monthName(S.ym):'Lock '+monthName(S.ym)}</button>`}
+$('lockPanel').addEventListener('click',e=>{if(e.target.id!='lockBtn')return;const lk=locked();
+  confirmDlg(lk?`Unlock payroll for ${monthName(S.ym)}? Outlets and Accounts can change it again.`:`Lock payroll for ${monthName(S.ym)}? Nobody can change it until it's unlocked.`,lk?'Unlock':'Lock',async()=>{try{await call('set_period_lock',{p_ym:S.ym,p_locked:!lk},true);lk?S.locks.delete(S.ym):S.locks.add(S.ym);toast(lk?'Unlocked':'Locked');render()}catch{}})});
+$('oTbl').addEventListener('click',e=>{const r=e.target.closest('tr[data-o]');if(r){S.cur=r.dataset.o;location.hash='#ledger'}});
+$('addOutlet').addEventListener('submit',async e=>{e.preventDefault();const n=$('newOutlet').value.trim();if(!n)return;const id=slug(n);if(S.outlets[id])return toast('That outlet already exists');
+  try{await write(sb.from('outlets').insert({id,name:n,ord:Object.keys(S.outlets).length+1}));S.outlets[id]={id,name:n,order:Object.keys(S.outlets).length+1};$('newOutlet').value='';toast(n+' added');render()}catch{}});
+
+// S-LEDGER
+let openRow='';
+function dLedger(){const el=$('lTbl');if(!S.cur){el.innerHTML='<tr><td>Add an outlet first.</td></tr>';return}
+  const L=ledgerFor(S.cur),st=statusOf(S.cur),sh=sheetOf(S.cur),o=S.outlets[S.cur],lk=locked();
+  $('lTitle').textContent=`${o?.name||''} · ${monthName(S.ym)}`;
+  $('lApprove').hidden=st=='approved';$('lReopen').hidden=st!='approved';$('lReturn').hidden=st!='submitted';for(const b of['lApprove','lReopen','lReturn'])$(b).disabled=lk;
+  $('lNote').textContent=[lk?'Payroll is locked for this month.':'',L.obSrc=='close'?'Old balance is from '+monthName(prevYm(S.ym))+"'s approved ledger.":L.obSrc=='import'?'Old balance is from the imported S-Ledger workbook.':'No old balance yet: approve last month or import its S-Ledger on the Staff page.',
+    st=='submitted'&&sh?.submittedAt?'Submitted by the outlet on '+when(sh.submittedAt)+'.':'',st=='approved'&&sh?.approvedAt?'Approved on '+when(sh.approvedAt)+'.':''].filter(Boolean).join(' ');
+  const t=L.tot;$('lKp').innerHTML=`<div><b>${inr(t.bal)}</b><span>Staff balance</span></div><div><b>${t.staff}</b><span>Staff</span></div><div><b>${inr(t.total)}</b><span>Salary</span></div><div><b>${inr(t.paid)}</b><span>Paid (advances ${inr(t.adv)})</span></div><div><b>${inr(t.ob)}</b><span>Old balance</span></div><div class="${t.flags?'warn':''}"><b>${t.flags}</b><span>Staff with flags</span></div>`;
+  const lock=st=='approved'||lk,inp=(k,r,cls='')=>lock?`<td class="n">${r[k]?inr(r[k]):''}</td>`:`<td class="n"><input class="${cls}" type="number" step="1" data-adj="${k}" data-code="${esc(r.code)}" value="${r[k]||''}" aria-label="${k} for ${esc(r.name)}"></td>`;
+  const fl=$('lFlag').checked,qq=$('lQ').value.trim().toLowerCase(),rows=L.rows.filter(r=>(!fl||r.flags.length)&&(!qq||(r.name+' '+r.code).toLowerCase().includes(qq)));
+  let h='<thead><tr><th>Code</th><th>Name</th><th>Designation</th><th class="n">Basic</th><th class="n">P</th><th class="n">HL</th><th class="n">L</th><th class="n">WO</th><th class="n" title="Leave allowed: 2 extra paid days">LA</th><th class="n">Days</th><th class="n">Salary</th><th class="n">Extra</th><th class="n">Bonus</th><th class="n">Debit</th><th class="n">Old bal</th><th class="n">Paid</th><th class="n">Balance</th><th>Flags</th></tr></thead><tbody>';
+  for(const r of rows){h+=`<tr class="ex" data-code="${esc(r.code)}"><td>${esc(r.code)}</td><td><b>${esc(r.name)}</b>${r.note?`<br><span class="note">${esc(r.note)}</span>`:''}</td><td>${esc(r.des)}</td><td class="n">${inr(r.basic)}</td><td class="n">${r.P}</td><td class="n">${r.H}</td><td class="n">${r.L}</td><td class="n">${r.W}</td><td class="n">${r.allow||''}</td><td class="n">${r.days}</td><td class="n">${inr(r.total)}</td>${inp('extra',r)}${inp('bonus',r)}${inp('debit',r)}${inp('ob',r,r.code in L.manual?'ob-m':'')}<td class="n">${inr(r.paid)}</td><td class="n"><b>${inr(r.bal)}</b></td><td>${r.flags.map(f=>`<span class="pill m">${esc(f)}</span>`).join(' ')}</td></tr>`;
+    if(openRow==r.code)h+=`<tr class="det"><td colspan="18">${detail(r,sh)}</td></tr>`}
+  if(!rows.length)h+=`<tr><td colspan="18" class="mute">${L.rows.length?'No staff match.':'No staff for this outlet yet. Add or import them on the Staff page.'}</td></tr>`;
+  h+=`</tbody><tfoot><tr><td colspan="10">Total</td><td class="n">${inr(t.total)}</td><td class="n">${inr(t.extra)}</td><td class="n">${inr(t.bonus)}</td><td class="n">${inr(t.debit)}</td><td class="n">${inr(t.ob)}</td><td class="n">${inr(t.paid)}</td><td class="n">${inr(t.bal)}</td><td></td></tr></tfoot>`;
+  if(document.activeElement?.dataset?.adj&&el.contains(document.activeElement))return;el.innerHTML=h}
+$('lFlag').addEventListener('change',render);$('lQ').addEventListener('input',render);
+function detail(r,sh){const D=dimOf(S.ym),m=r.m.split(',');
+  const strip=`<div class="scroll"><div class="strip" style="--d:${D}"><b>Day</b>${m.map((_,i)=>`<span>${i+1}</span>`).join('')}<b>Mark</b>${m.map(v=>`<span class="c-${v=='-'?'off':v}">${v||'·'}</span>`).join('')}</div></div>`;
+  const ps=Object.values(sh?.pay||{}).filter(p=>p&&p.code==r.code&&!p.del).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  return strip+(ps.length?'<ul style="margin:6px 0">'+ps.map(p=>`<li>${esc(p.date)}: ${inr(p.amt)} ${p.kind=='adv'?'advance':'payment'} by ${esc(p.mode||'')}${p.ref?' · '+esc(p.ref):''}${p.note?' · '+esc(p.note):''}</li>`).join('')+'</ul>':'<p class="note">No payments this month.</p>')+`<p class="note">Rate ₹${(r.rate).toFixed(2)} a day × ${r.days} days${r.allow?' (including 2 days leave allowed)':''} = ${inr(r.total)}</p>`}
+$('lTbl').addEventListener('click',e=>{if(e.target.closest('input'))return;const tr=e.target.closest('tr.ex');if(!tr)return;openRow=openRow==tr.dataset.code?'':tr.dataset.code;render()});
+$('lTbl').addEventListener('change',async e=>{const i=e.target,k=i.dataset.adj;if(!k)return;const code=i.dataset.code,o=S.cur,ym=S.ym,v=+i.value||0;i.blur();
+  try{if(k=='ob'){await write(sb.from('obal').upsert({outlet_id:o,ym,code,amount:v,src:'manual'}));applyOb({outlet_id:o,ym,code,amount:v,src:'manual'})}
+    else{const a=S.adj[o+'_'+ym]||{extra:{},bonus:{},debit:{}},row={outlet_id:o,ym,code,extra:a.extra[code]||0,bonus:a.bonus[code]||0,debit:a.debit[code]||0,[k]:v};
+      await write(sb.from('adj').upsert(row));applyAdj(row)}}catch{}render()});
+$('lApprove').addEventListener('click',()=>{const L=ledgerFor(S.cur),u=L.rows.filter(r=>r.U&&r.flags.some(f=>/not marked/.test(f))).length,oid=S.cur,ym=S.ym;
+  confirmDlg(`Approve ${S.outlets[oid].name} for ${monthName(ym)}? Balances of ${inr(L.tot.bal)} carry into ${monthName(nextYm(ym))}.${u?` ${u} staff still have unmarked days, which count as unpaid.`:''}`,'Approve',async()=>{
+    const rows={};for(const r of L.rows)rows[r.code]={name:r.name,days:r.days,total:r.total,extra:r.extra,bonus:r.bonus,debit:r.debit,ob:r.ob,paid:r.paid,adv:r.adv,bal:r.bal};
+    try{await call('approve_month',{p_outlet:oid,p_ym:ym,p_rows:rows,p_tot:L.tot},true);Object.assign(mdoc(oid,ym),{status:'approved',approvedAt:new Date().toISOString()});
+      S.close[oid+'_'+ym]={rows};toast('Approved');render()}catch{}})});
+$('lReturn').addEventListener('click',()=>confirmDlg('Return this month to the outlet so they can correct it?','Return',async note=>{try{await call('set_month_status',{p_outlet:S.cur,p_ym:S.ym,p_status:'returned',p_note:note||''},true);Object.assign(mdoc(S.cur,S.ym),{status:'returned',returnNote:note||''});render()}catch{}},'What should the outlet fix?'));
+$('lReopen').addEventListener('click',()=>confirmDlg('Reopen this month? Its approved balances stay as next month\'s old balance until you approve it again.','Reopen',async()=>{try{await call('set_month_status',{p_outlet:S.cur,p_ym:S.ym,p_status:'submitted'},true);mdoc(S.cur,S.ym).status='submitted';render()}catch{}}));
+const MK={P:'P',H:'HL',L:'L',W:'WO','-':''};
+function ledgerSheet(oid){const L=ledgerFor(oid),D=dimOf(S.ym);
+  return[['R NO','DESIGNATION','NAME','BASIC SALARY',...Array.from({length:D},(_,i)=>i+1),'PRESENT','HALF LEAVE','LEAVE','WEEK OFF','LEAVE ALLOWED','DAYS','TOTAL SALARY','EXTRA DUTY','BONUS','DEBIT','OLD BALANCE','PAID','ADVANCE','STAFF BALANCE','REMARK'],
+    ...L.rows.map(r=>[r.code,r.des,r.name,r.basic,...r.m.split(',').map(v=>MK[v]??v),r.P,r.H,r.L,r.W,r.allow,r.days,r.total,r.extra,r.bonus,r.debit,r.ob,r.paid,r.adv,r.bal,r.note]),
+    ['','','TOTAL','',...Array(D).fill(''),'','','','','','',L.tot.total,L.tot.extra,L.tot.bonus,L.tot.debit,L.tot.ob,L.tot.paid,L.tot.adv,L.tot.bal,'']]}
+$('lXls').addEventListener('click',()=>xlsOut(`S-Ledger ${S.outlets[S.cur].name} ${S.ym}.xlsx`,[{name:'S-Ledger',rows:ledgerSheet(S.cur)}]));
+$('lPdf').addEventListener('click',()=>{const L=ledgerFor(S.cur);pdfOut(`S-Ledger ${S.outlets[S.cur].name} ${S.ym}.pdf`,`S-Ledger · ${S.outlets[S.cur].name} · ${monthName(S.ym)} · ${STATUS[statusOf(S.cur)]}`,
+  ['Code','Name','Designation','Basic','P','HL','L','WO','LA','Days','Salary','Extra','Bonus','Debit','Old bal','Paid','Balance'],
+  [...L.rows.map(r=>[r.code,r.name,r.des,rs(r.basic),r.P,r.H,r.L,r.W,r.allow||'',r.days,rs(r.total),rs(r.extra),rs(r.bonus),rs(r.debit),rs(r.ob),rs(r.paid),rs(r.bal)]),['','TOTAL','','','','','','','','',rs(L.tot.total),rs(L.tot.extra),rs(L.tot.bonus),rs(L.tot.debit),rs(L.tot.ob),rs(L.tot.paid),rs(L.tot.bal)]],true)});
+const payRows=()=>{const nm=Object.fromEntries(roster().map(s=>[s.code,s.name]));return payList().map(p=>[p.date,p.code,nm[p.code]||'',p.kind=='adv'?'Advance':'Payment',p.amt,p.mode||'',p.ref||'',p.note||''])};
+$('payXls').addEventListener('click',()=>xlsOut(`Payments ${S.outlets[S.cur]?.name} ${S.ym}.xlsx`,[{name:'Payments',rows:[['Date','Code','Name','Type','Amount','Paid by','Ref','Remark'],...payRows()]}]));
+$('payPdf').addEventListener('click',()=>pdfOut(`Payments ${S.outlets[S.cur]?.name} ${S.ym}.pdf`,`Payments and advances · ${S.outlets[S.cur]?.name} · ${monthName(S.ym)}`,['Date','Code','Name','Type','Amount','Paid by','Ref','Remark'],payRows().map(r=>{r[4]=rs(r[4]);return r})));
+
+// STAFF
+function outletOpts(all){return (all?'<option value="">All outlets</option>':'')+outletList().map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}
+function fillSel(i,all,def){const o=outletOpts(all),s=$(i);if(s.dataset.o!=o){const v=s.value;s.innerHTML=o;s.dataset.o=o;s.value=v||def}}
+function staffList(){const f=$('sOut').value,qq=$('sQ').value.trim().toLowerCase(),off=$('sOff').checked;
+  return Object.values(S.staff).filter(s=>(!f||s.outlet==f)&&(off||s.active!==false)&&(!qq||(s.name+' '+s.code).toLowerCase().includes(qq))).sort((a,b)=>(a.outlet+a.code).localeCompare(b.outlet+b.code))}
+function dStaff(){fillSel('sOut',1,'');fillSel('iOut',0,S.cur);const list=staffList();
+  $('sTbl').innerHTML='<thead><tr><th>Outlet</th><th>Code</th><th>Name</th><th>Designation</th><th class="n">Basic</th><th>Joined</th><th>Left</th><th>Leave allowed</th><th></th></tr></thead><tbody>'+
+   (list.slice(0,400).map(s=>`<tr class="${s.active===false?'mute':''}"><td>${esc(S.outlets[s.outlet]?.name||s.outlet)}</td><td>${esc(s.code)}</td><td><b>${esc(s.name)}</b>${s.active===false?' <span class="pill">Off roll</span>':''}</td><td>${esc(s.des||'')}</td><td class="n">${inr(s.basic)}</td><td>${esc(s.join||'')}</td><td>${esc(s.exit||'')}</td><td>${s.allow2?'Yes':''}</td><td><button class="ghost" data-ed="${esc(s.id)}">Edit</button></td></tr>`).join('')||'<tr><td colspan="9" class="mute">No staff match. Add them or import an S-Ledger workbook below.</td></tr>')+
+   (list.length>400?`<tr><td colspan="9" class="note">Showing 400 of ${list.length}. Search to narrow the list.</td></tr>`:'')+'</tbody>'}
+$('sOut').addEventListener('change',render);$('sQ').addEventListener('input',render);$('sOff').addEventListener('change',render);
+$('sAdd').addEventListener('click',()=>staffDlg(null));
+$('sTbl').addEventListener('click',e=>{const id=e.target.dataset.ed;if(id)staffDlg(S.staff[id])});
+$('sXls').addEventListener('click',()=>xlsOut('Staff master.xlsx',[{name:'Staff',rows:[['Outlet','Code','Name','Designation','Basic salary','Joined','Last working day','On roll','Leave allowed'],...staffList().map(s=>[S.outlets[s.outlet]?.name||s.outlet,s.code,s.name,s.des,s.basic,s.join,s.exit,s.active!==false?'Yes':'No',s.allow2?'Yes':'No'])]}]));
+const staffRow=x=>({outlet_id:x.outlet,code:x.code,name:x.name,des:x.des||'',basic:+x.basic||0,join_date:x.join||null,exit_date:x.exit||null,active:x.active!==false,allow2:!!x.allow2,updated_at:new Date().toISOString()});
+function staffDlg(s){const n=!s;s=s||{outlet:$('sOut').value||S.cur,active:true};
+  $('dlgForm').innerHTML=`<h3>${n?'Add staff':'Edit '+esc(s.name)}</h3><div class="grid" style="margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))">
+   <label>Outlet<select id="fOut">${outletOpts(0)}</select></label><label>Code (R NO)<input id="fCode" required value="${esc(s.code||'')}"></label>
+   <label style="grid-column:span 2">Name<input id="fName" required value="${esc(s.name||'')}"></label><label>Designation<input id="fDes" value="${esc(s.des||'')}"></label>
+   <label>Basic salary (₹ a month)<input type="number" id="fBasic" min="0" value="${esc(s.basic??'')}"></label><label>Joined<input type="date" id="fJoin" value="${esc(s.join||'')}"></label><label>Last working day<input type="date" id="fExit" value="${esc(s.exit||'')}"></label>
+   <label class="ck"><input type="checkbox" id="fAct" ${s.active!==false?'checked':''}> On the roll</label><label class="ck"><input type="checkbox" id="fA2" ${s.allow2?'checked':''}> Leave allowed: 2 extra paid days when leave is 3 days or less</label></div>
+   <p class="note">To transfer someone, set their last working day here, then add them at the new outlet with its code.</p>
+   <div class="row"><span class="sp"></span><button value="x" class="ghost" formnovalidate>Cancel</button><button value="ok">Save</button></div>`;
+  $('fOut').value=s.outlet||'';const d=$('dlg');d.returnValue='';d.showModal();d.onclose=async()=>{if(d.returnValue!='ok')return;
+    const x={outlet:$('fOut').value,code:$('fCode').value.trim().toUpperCase(),name:$('fName').value.trim(),des:$('fDes').value.trim(),basic:+$('fBasic').value||0,join:$('fJoin').value,exit:$('fExit').value,active:$('fAct').checked,allow2:$('fA2').checked};
+    if(!x.outlet||!x.code||!x.name)return toast('Outlet, code and name are needed');x.id=sid(x.outlet,x.code);
+    if(x.id!=s.id&&S.staff[x.id])return toast(x.code+' already exists at this outlet');
+    try{await write(sb.from('staff').upsert(staffRow(x)));if(!n&&x.id!=s.id){await write(sb.from('staff').delete().eq('outlet_id',s.outlet).eq('code',s.code));delete S.staff[s.id]}
+      S.staff[x.id]=x;toast('Saved '+x.name);render()}catch{}}}
+
+// IMPORT
+const libs={};
+function loadLib(k,g){return libs[k]||(libs[k]=new Promise((ok,no)=>{if(window[g])return ok(window[g]);const s=document.createElement('script');s.src=LIB[k];s.onload=()=>ok(window[g]);s.onerror=()=>{libs[k]=null;no(new Error('Could not load a helper library. Check the connection and try again.'))};document.head.appendChild(s)}))}
+let imp=null;
+$('iFile').addEventListener('change',async()=>{const f=$('iFile').files[0];imp=null;$('iGo').disabled=true;if(!f)return;$('iInfo').textContent='Reading…';
+  try{const t0=performance.now();const[z,buf]=await Promise.all([loadLib('fflate','fflate'),f.arrayBuffer()]);const u8=new Uint8Array(buf);
+    imp=readWorkbook(n=>z.unzipSync(u8,{filter:x=>n.includes(x.name)}),'S-Ledger');
+    $('iInfo').textContent=`Read ${imp.rows.length} staff for ${monthName(imp.ym)} in ${((performance.now()-t0)/1000).toFixed(1)} s. Staff balance total ${inr(imp.rows.reduce((a,r)=>a+r.bal,0))}. Pick the outlet and press Import.`;$('iGo').disabled=false}
+  catch(e){$('iInfo').textContent=e.message||String(e)}});
+$('iGo').addEventListener('click',()=>{const oid=$('iOut').value;if(!imp||!oid)return toast('Pick the outlet and the workbook');const L=imp,month=$('iMonth').checked,nm=S.outlets[oid].name,file=$('iFile').files[0]?.name||'';
+  confirmDlg(`Import ${L.rows.length} staff into ${nm}? Opening balances for ${monthName(nextYm(L.ym))} will be set from this workbook.${month?` ${monthName(L.ym)}'s attendance and payments for ${nm} will be replaced.`:''}`,'Import',async()=>{
+    $('iGo').disabled=true;$('iInfo').textContent='Importing…';const last=p2(L.days);
+    try{
+      const A2=allowFit(L),srows=[];for(const r of L.rows){const id=sid(oid,r.code),old=S.staff[id]||{};const idle=!/[PWH]/.test(r.m)&&!r.bal&&!r.paid;
+        const x={...old,id,outlet:oid,code:r.code,name:r.name,des:r.des,basic:r.basic,allow2:A2[r.code],active:old.active??!idle};S.staff[id]=x;srows.push(staffRow(x))}
+      await write(sb.from('staff').upsert(srows));
+      await write(sb.from('obal').upsert(L.rows.map(r=>({outlet_id:oid,ym:nextYm(L.ym),code:r.code,amount:r.bal,src:'import',file}))));
+      let adj=null,o0={};
+      if(month){if(statusOf(oid,L.ym)=='approved'&&S.ym==L.ym)throw new Error(monthName(L.ym)+' is approved for '+nm+'. Reopen it first.');
+        const items=L.rows.map(r=>{const d={};[...r.m].forEach((c,i)=>d[p2(i+1)]=c);return{code:r.code,d,note:''}});
+        await call('set_marks',{p_outlet:oid,p_ym:L.ym,p_items:items},true);
+        const{data:oldImp}=await sb.from('payments').select('id').eq('outlet_id',oid).eq('ym',L.ym).eq('deleted',false).like('note','Total paid, imported%');
+        for(const p of oldImp||[])await call('delete_payment',{p_id:p.id},true);
+        for(const r of L.rows)if(r.paid)await call('save_payment',{p:{outlet_id:oid,ym:L.ym,code:r.code,date:L.ym+'-'+last,amt:r.paid,kind:'pay',mode:'Other',ref:'',note:'Total paid, imported from the S-Ledger'}},true);
+        adj=L.rows.map(r=>({outlet_id:oid,ym:L.ym,code:r.code,extra:r.extra||0,bonus:r.bonus||0,debit:r.debit||0}));await write(sb.from('adj').upsert(adj));
+        for(const r of L.rows)o0[r.code]=Math.round((r.ob-r.oc)*100)/100;
+        await write(sb.from('obal').upsert(L.rows.map(r=>({outlet_id:oid,ym:L.ym,code:r.code,amount:o0[r.code],src:'import',file}))));
+        await call('set_month_status',{p_outlet:oid,p_ym:L.ym,p_status:'submitted'},true)}
+      let msg=`Imported ${L.rows.length} staff into ${nm}. Opening balances for ${monthName(nextYm(L.ym))} are set.`;
+      if(month){const doc={staff:{},pay:{}};for(const r of L.rows){const d={};[...r.m].forEach((c,i)=>d[p2(i+1)]=c);doc.staff[r.code]={d};if(r.paid)doc.pay[r.code]={code:r.code,amt:r.paid,kind:'pay'}}
+        const ad={extra:{},bonus:{},debit:{}};for(const a of adj){ad.extra[a.code]=a.extra;ad.bonus[a.code]=a.bonus;ad.debit[a.code]=a.debit}
+        const C=computeLedger(oid,L.ym,staffMap(oid),doc,ad,o0);const by=Object.fromEntries(C.rows.map(r=>[r.code,r]));
+        const bad=L.rows.filter(r=>Math.abs((by[r.code]?.bal??NaN)-r.bal)>0.5);msg+=bad.length?` ${bad.length} balances differ from the Excel: ${bad.slice(0,5).map(r=>r.code).join(', ')}.`:` All ${L.rows.length} balances match the Excel.`;
+        if(S.ym!=L.ym)msg+=` Switch the month to ${monthName(L.ym)} to see it.`}
+      $('iInfo').textContent=msg;loadMonth()}
+    catch(e){$('iInfo').textContent='Import stopped: '+errMsg(e)}
+    $('iGo').disabled=false;render()})});
+// Which staff get the 2-day leave allowance: read it from how the workbook worked out their salary.
+function allowFit(L){const fit={};let t=0,f=0;for(const r of L.rows){const c=k=>[...r.m].filter(x=>x==k).length,w=c('P')+c('H')/2+c('W'),rate=r.basic/30,ok=w>0&&w>=L.days-3;
+  fit[r.code]=ok&&Math.abs(rate*(w+2)-r.total)<1?true:ok&&Math.abs(rate*w-r.total)<1?false:null;if(fit[r.code])t++;else if(fit[r.code]===false)f++}
+  for(const k in fit)if(fit[k]===null)fit[k]=t>f;return fit}
+
+// REPORTS
+const outHead=['Outlet','Status','Staff','Days','Salary','Extra','Bonus','Debit','Old balance','Paid','Advances','Balance'];
+const outData=()=>{const r0=outletRows();const rows=r0.map(r=>{const t=r.L.tot;return[r.o.name,STATUS[r.st],t.staff,r.L.rows.reduce((a,x)=>a+x.days,0),t.total,t.extra,t.bonus,t.debit,t.ob,t.paid,t.adv,t.bal]});
+  const T=i=>rows.reduce((a,r)=>a+(+r[i]||0),0);rows.push(['TOTAL','',T(2),T(3),T(4),T(5),T(6),T(7),T(8),T(9),T(10),T(11)]);return rows};
+const stHead=['Outlet','Code','Name','Designation','Basic','Present','Half days','Leave','Week off','Leave allowed','Days','Salary','Extra','Bonus','Debit','Old balance','Paid','Advances','Balance','Remark'];
+const stData=()=>{const qq=$('rQ').value.trim().toLowerCase(),fo=$('rO').value;return outletRows().filter(r=>!fo||r.o.id==fo).flatMap(r=>r.L.rows.filter(x=>!qq||(x.name+' '+x.code).toLowerCase().includes(qq)).map(x=>[r.o.name,x.code,x.name,x.des,x.basic,x.P,x.H,x.L,x.W,x.allow,x.days,x.total,x.extra,x.bonus,x.debit,x.ob,x.paid,x.adv,x.bal,x.note]))};
+function dReports(){fillSel('rO',1,'');fillSel('hO',1,'');const od=outData();
+  $('rOut').innerHTML='<thead><tr><th>Outlet</th><th>Status</th><th class="n">Staff</th><th class="n">Days</th><th class="n">Salary</th><th class="n">Extra + bonus</th><th class="n">Debit</th><th class="n">Old bal</th><th class="n">Paid</th><th class="n">Advances</th><th class="n">Balance</th></tr></thead><tbody>'+
+   od.map((r,i)=>`<tr${i==od.length-1?' style="font-weight:700"':''}><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n">${inr(r[4])}</td><td class="n">${inr(r[5]+r[6])}</td><td class="n">${inr(r[7])}</td><td class="n">${inr(r[8])}</td><td class="n">${inr(r[9])}</td><td class="n">${inr(r[10])}</td><td class="n"><b>${inr(r[11])}</b></td></tr>`).join('')+'</tbody>';
+  const f=stData();
+  $('rSt').innerHTML='<thead><tr><th>Outlet</th><th>Code</th><th>Name</th><th class="n">Days</th><th class="n">Salary</th><th class="n">Old bal</th><th class="n">Paid</th><th class="n">Advances</th><th class="n">Balance</th></tr></thead><tbody>'+
+   f.slice(0,300).map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td><b>${esc(x[2])}</b></td><td class="n">${x[10]}</td><td class="n">${inr(x[11])}</td><td class="n">${inr(x[15])}</td><td class="n">${inr(x[16])}</td><td class="n">${inr(x[17])}</td><td class="n"><b>${inr(x[18])}</b></td></tr>`).join('')+(f.length>300?`<tr><td colspan="9" class="note">Showing 300 of ${f.length}. Search, or download Excel for all.</td></tr>`:'')+'</tbody>'}
+$('rQ').addEventListener('input',render);$('rO').addEventListener('change',render);
+$('rOutXls').addEventListener('click',()=>xlsOut(`Outlet payroll ${S.ym}.xlsx`,[{name:'Outlet-wise',rows:[outHead,...outData()]}]));
+$('rOutPdf').addEventListener('click',()=>pdfOut(`Outlet payroll ${S.ym}.pdf`,`Outlet-wise payroll · ${monthName(S.ym)}`,outHead,outData().map(r=>r.map((v,i)=>i>=4?rs(v):v)),true));
+$('rStXls').addEventListener('click',()=>xlsOut(`Staff payroll ${S.ym}.xlsx`,[{name:'Staff-wise',rows:[stHead,...stData()]}]));
+$('rStPdf').addEventListener('click',()=>pdfOut(`Staff payroll ${S.ym}.pdf`,`Staff-wise payroll · ${monthName(S.ym)}`,['Outlet','Code','Name','Days','Salary','Extra','Bonus','Debit','Old bal','Paid','Adv','Balance'],stData().map(x=>[x[0],x[1],x[2],x[10],rs(x[11]),rs(x[12]),rs(x[13]),rs(x[14]),rs(x[15]),rs(x[16]),rs(x[17]),rs(x[18])]),true));
+$('hGo').addEventListener('click',async()=>{const code=$('hCode').value.trim().toUpperCase(),o=$('hO').value;if(!code)return toast('Type a staff code');
+  let q=sb.from('closes').select('*').eq('code',code).order('ym',{ascending:false}).limit(60);if(o)q=q.eq('outlet_id',o);const{data,error}=await q;if(error)return toast(errMsg(error));
+  $('hTbl').innerHTML='<thead><tr><th>Month</th><th>Outlet</th><th>Name</th><th class="n">Days</th><th class="n">Salary</th><th class="n">Extra + bonus</th><th class="n">Debit</th><th class="n">Old bal</th><th class="n">Paid</th><th class="n">Balance</th></tr></thead><tbody>'+
+   (data.map(r=>`<tr><td>${esc(monthName(r.ym))}</td><td>${esc(S.outlets[r.outlet_id]?.name||r.outlet_id)}</td><td>${esc(r.name)}</td><td class="n">${+r.days}</td><td class="n">${inr(r.total)}</td><td class="n">${inr(+r.extra + +r.bonus)}</td><td class="n">${inr(r.debit)}</td><td class="n">${inr(r.ob)}</td><td class="n">${inr(r.paid)}</td><td class="n"><b>${inr(r.bal)}</b></td></tr>`).join('')||'<tr><td colspan="10" class="mute">No approved months for this code.</td></tr>')+'</tbody>'});
+
+// EXPORT
+async function xlsOut(name,sheets){try{const X=await loadLib('xlsx','XLSX');const wb=X.utils.book_new();for(const s of sheets)X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(s.rows),s.name.slice(0,31));X.writeFile(wb,name.replace(/[\\/:*?"<>|]/g,'-'))}catch(e){toast(errMsg(e))}}
+async function pdfOut(name,title,head,body,land){try{await loadLib('jspdf','jspdf');await loadLib('autotable','__autotableLoaded');const doc=new window.jspdf.jsPDF({orientation:land?'l':'p',unit:'pt',format:'a4'});
+  doc.setFontSize(13);doc.text(title,30,30);doc.setFontSize(8);doc.text((S.cfg.company||'Staff payroll')+' · printed '+new Date().toLocaleString('en-IN')+' · amounts in Rs',30,44);
+  doc.autoTable({head:[head],body,startY:52,styles:{fontSize:7,cellPadding:2},headStyles:{fillColor:[11,11,11]},margin:{left:20,right:20}});doc.save(name.replace(/[\\/:*?"<>|]/g,'-'))}catch(e){toast(errMsg(e))}}
+
+// ACTIVITY
+const act={rows:[],more:false};
+const nameOf=(o,code)=>S.staff[sid(o||'',code||'')]?.name||'';
+function describe(a){const c=a.changes||{},who=a.rec?(a.rec+(nameOf(a.outlet_id,a.rec)?' '+nameOf(a.outlet_id,a.rec):'')):'';const ft=(v)=>v===null||v===undefined||v===''?'·':typeof v=='object'?JSON.stringify(v):String(v);
+  const diff=()=>Object.entries(c).map(([k,v])=>v&&typeof v=='object'&&'to' in v?`${k} ${ft(v.from)} → ${ft(v.to)}`:`${k} ${ft(v)}`).join(', ');
+  switch(a.tbl){
+    case 'sheets':if(a.op=='INSERT')return `Marked ${who}: `+Object.entries(c.d||{}).sort().map(([k,v])=>`day ${+k} ${v}`).join(', ')+(c.note?` · remark “${c.note}”`:'');
+      return `Changed ${who}: `+[...Object.entries(c.days||{}).sort().map(([k,v])=>`day ${+k} ${v.from||'·'} → ${v.to||'·'}`),c.note?`remark “${c.note.to}”`:''].filter(Boolean).join(', ');
+    case 'payments':if(a.op=='INSERT')return `${c.kind=='adv'?'Advance':'Payment'} ${inr(c.amt)} to ${who} on ${c.date}${c.mode?' by '+c.mode:''}${c.note?' · '+c.note:''}`;
+      if(c.deleted)return `Deleted a payment of ${who}`;return `Edited payment of ${who}: `+diff();
+    case 'months':return c.status?`Month ${a.op=='INSERT'?'started as '+STATUS[c.status]||c.status:(STATUS[c.status.from]||c.status.from)+' → '+(STATUS[c.status.to]||c.status.to)}${c.return_note?.to?' · '+c.return_note.to:''}`:'Month updated';
+    case 'staff':return a.op=='INSERT'?`Added staff ${who} (basic ${inr(c.basic)})`:a.op=='DELETE'?`Removed staff ${who}`:`Staff ${who}: `+diff();
+    case 'adj':return `Adjusted ${who}: `+diff();
+    case 'obal':return `Old balance for ${who}: `+(a.op=='INSERT'?inr(c.amount):diff());
+    case 'period_locks':return a.op=='INSERT'?`Locked payroll for ${monthName(a.rec)}`:`Unlocked payroll for ${monthName(a.rec)}`;
+    case 'users':return ({CREATE:'Created user ',UPDATE:'Changed user ',ACTIVATE:'Activated user ',DEACTIVATE:'Deactivated user ',PASSWORD_RESET:'Reset the password of '}[a.op]||a.op+' ')+a.rec+(a.op=='UPDATE'||a.op=='CREATE'?': '+diff():'');
+    case 'session':return 'Signed in';
+    case 'outlets':return (a.op=='INSERT'?'Added outlet ':'Outlet ')+a.rec+(a.op=='UPDATE'?': '+diff():'');
+    case 'settings':return 'Changed setting '+a.rec;
+    default:return a.tbl+' '+a.op+' '+(a.rec||'')}}
+function actQuery(){const o=$('aO').value,u=$('aU').value,k=$('aK').value,f=$('aF').value,t=$('aT').value;let q=sb.from('audit_log').select('*').order('id',{ascending:false}).limit(200);
+  if(o)q=q.eq('outlet_id',o);if(u)q=q.eq('user_id',u);if(k=='bal')q=q.in('tbl',['adj','obal']);else if(k=='users')q=q.in('tbl',['users','profiles']);else if(k)q=q.eq('tbl',k);
+  if(f)q=q.gte('at',new Date(f+'T00:00').toISOString());if(t)q=q.lt('at',new Date(new Date(t+'T00:00').getTime()+864e5).toISOString());return q}
+function matchAct(r){const o=$('aO').value,u=$('aU').value,k=$('aK').value;return(!o||r.outlet_id==o)&&(!u||r.user_id==u)&&(!k||(k=='bal'?['adj','obal'].includes(r.tbl):k=='users'?['users','profiles'].includes(r.tbl):r.tbl==k))&&!$('aT').value}
+async function loadAct(reset){if(S.role!='accounts')return;fillSel('aO',1,'');const uo='<option value="">Everyone</option>'+Object.values(S.users).sort((a,b)=>a.username.localeCompare(b.username)).map(u=>`<option value="${esc(u.id)}">${esc(u.username)}</option>`).join('');if($('aU').dataset.o!=uo){const v=$('aU').value;$('aU').innerHTML=uo;$('aU').dataset.o=uo;$('aU').value=v}
+  let q=actQuery();if(!reset&&act.rows.length)q=q.lt('id',act.rows[act.rows.length-1].id);$('aInfo').textContent='Loading…';
+  const{data,error}=await q;if(error){$('aInfo').textContent=errMsg(error);return}act.rows=reset?data:[...act.rows,...data];act.more=data.length==200;drawAct()}
+function drawAct(){$('aTbl').innerHTML='<thead><tr><th>When</th><th>User</th><th>Outlet</th><th>Month</th><th>What changed</th></tr></thead><tbody>'+
+  (act.rows.map(a=>`<tr><td style="white-space:nowrap">${esc(when(a.at))}</td><td>${esc(a.username||'system')}</td><td>${esc(S.outlets[a.outlet_id]?.name||a.outlet_id||'')}</td><td>${esc(a.ym||'')}</td><td>${esc(describe(a))}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">Nothing matches.</td></tr>')+'</tbody>';
+  $('aMore').hidden=!act.more;$('aInfo').textContent=act.rows.length+' entries'}
+for(const i of['aO','aU','aK','aF','aT'])$(i).addEventListener('change',()=>loadAct(true));
+$('aMore').addEventListener('click',()=>loadAct(false));
+$('aXls').addEventListener('click',()=>xlsOut('Activity.xlsx',[{name:'Activity',rows:[['When','User','Outlet','Month','Record','Kind','What changed'],...act.rows.map(a=>[new Date(a.at).toLocaleString('en-IN'),a.username||'system',S.outlets[a.outlet_id]?.name||a.outlet_id||'',a.ym||'',a.rec||'',a.tbl+' '+a.op,describe(a)])]}]));
+
+// USERS (admin)
+const genPw=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(10));return[...r].map(x=>a[x%a.length]).join('')};
+async function adminCall(body){saving(1);try{const{data,error}=await sb.functions.invoke('admin-users',{body});
+    if(error){let m=error.message;try{m=(await error.context.json()).error||m}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);
+    const{data:us}=await sb.from('profiles').select('*');if(us)S.users=Object.fromEntries(us.map(u=>[u.id,u]));render();return data}finally{saving(-1)}}
+function dUsers(){const ty=$('uType').value,qq=$('uQ').value.trim().toLowerCase();
+  const list=Object.values(S.users).filter(u=>(!ty||u.role==ty)&&(!qq||(u.username+' '+u.full_name+' '+(S.outlets[u.outlet_id]?.name||'')).toLowerCase().includes(qq))).sort((a,b)=>(a.role+a.username).localeCompare(b.role+b.username));
+  $('uTbl').innerHTML='<thead><tr><th>Username</th><th>Name</th><th>Type</th><th>Outlet</th><th>Permissions</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead><tbody>'+
+   (list.map(u=>`<tr class="${u.active?'':'mute'}"><td><b>${esc(u.username)}</b></td><td>${esc(u.full_name)}</td><td>${ROLEN[u.role]}</td><td>${esc(S.outlets[u.outlet_id]?.name||'')}</td><td>${u.role=='outlet'?'<span class="perm">'+Object.keys(PERMN).filter(k=>u.perms?.[k]!==false).map(k=>`<span class="pill">${esc(PERMN[k])}</span>`).join('')+'</span>':'All'}</td><td>${u.active?'<span class="pill ok">Active</span>':'<span class="pill m">Deactivated</span>'}</td><td>${esc(when(u.last_login))}</td><td style="white-space:nowrap"><button class="ghost" data-ue="${esc(u.id)}">Edit</button> <button class="ghost" data-up="${esc(u.id)}">Password</button></td></tr>`).join('')||'<tr><td colspan="8" class="mute">No users match.</td></tr>')+'</tbody>'}
+$('uType').addEventListener('change',render);$('uQ').addEventListener('input',render);
+$('uAdd').addEventListener('click',()=>userDlg(null));
+$('uTbl').addEventListener('click',e=>{const ed=e.target.dataset.ue,pw=e.target.dataset.up;if(ed)userDlg(S.users[ed]);if(pw)pwDlg(S.users[pw])});
+function userDlg(u){const n=!u;u=u||{role:'outlet',active:true,perms:{},outlet_id:''};const pw=genPw();
+  $('dlgForm').innerHTML=`<h3>${n?'Add user':'Edit '+esc(u.username)}</h3><div class="grid" style="margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))">
+   ${n?`<label>Username<input id="uName" required autocapitalize="none" spellcheck="false" placeholder="e.g. mehdipatnam"></label><label>Password<input id="uPw" required minlength="8" value="${esc(pw)}"></label>`:''}
+   <label style="grid-column:span 2">Full name<input id="uFull" value="${esc(u.full_name||'')}"></label>
+   <label>Type<select id="uRole">${Object.entries(ROLEN).map(([k,l])=>`<option value="${k}" ${u.role==k?'selected':''}>${l}</option>`).join('')}</select></label>
+   <label id="uOutL">Outlet<select id="uOut"><option value="">Pick the outlet</option>${outletList().map(o=>`<option value="${esc(o.id)}" ${u.outlet_id==o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select></label>
+   <div id="uPerms" style="grid-column:span 2"><p class="note" style="margin:4px 0">This outlet login may enter:</p>${Object.entries(PERMN).map(([k,l])=>`<label class="ck"><input type="checkbox" data-perm="${k}" ${u.perms?.[k]!==false?'checked':''}> ${l}</label>`).join('')}</div>
+   <label class="ck" style="grid-column:span 2"><input type="checkbox" id="uAct" ${u.active!==false?'checked':''}> Active (can sign in)</label></div>
+   ${n?'<p class="note">Give the username and password to the person. They can change the password from the Account button after signing in.</p>':''}
+   <div class="row"><span class="sp"></span><button value="x" class="ghost" formnovalidate>Cancel</button><button value="ok">${n?'Create user':'Save'}</button></div>`;
+  const sync=()=>{const o=$('uRole').value=='outlet';$('uOutL').hidden=!o;$('uPerms').hidden=!o};$('uRole').addEventListener('change',sync);sync();
+  const d=$('dlg');d.returnValue='';d.showModal();d.onclose=async()=>{if(d.returnValue!='ok')return;
+    const perms=Object.fromEntries([...$('dlgForm').querySelectorAll('[data-perm]')].map(c=>[c.dataset.perm,c.checked]));
+    const body={action:n?'create':'update',id:u.id,full_name:$('uFull').value.trim(),role:$('uRole').value,outlet_id:$('uOut').value||null,perms,active:$('uAct').checked};
+    if(n){body.username=$('uName').value.trim().toLowerCase();body.password=$('uPw').value}
+    try{await adminCall(body);if(n)credDlg(body.username,body.password);else toast('Saved')}catch(e){toast(errMsg(e))}}}
+function pwDlg(u){const pw=genPw();$('dlgForm').innerHTML=`<h3>New password for ${esc(u.username)}</h3><label style="margin-top:10px">New password<input id="rPw" required minlength="8" value="${esc(pw)}"></label><p class="note">They will be signed out of other devices when their session next refreshes.</p><div class="row" style="margin-top:12px"><span class="sp"></span><button value="x" class="ghost" formnovalidate>Cancel</button><button value="ok">Set password</button></div>`;
+  const d=$('dlg');d.returnValue='';d.showModal();d.onclose=async()=>{if(d.returnValue!='ok')return;const p=$('rPw').value;try{await adminCall({action:'reset_password',id:u.id,password:p});credDlg(u.username,p)}catch(e){toast(errMsg(e))}}}
+function credDlg(user,pw){$('dlgForm').innerHTML=`<h3>Sign-in details</h3><p>Username <b>${esc(user)}</b><br>Password <b><code>${esc(pw)}</code></b></p><p class="note">Copy these now: the password is not shown again.</p><div class="row"><button type="button" class="ghost" id="cCopy">Copy</button><span class="sp"></span><button value="x">Done</button></div>`;
+  const d=$('dlg');d.returnValue='';d.showModal();d.onclose=null;$('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText(`Username: ${user}\nPassword: ${pw}`);toast('Copied')}catch{toast('Select and copy the text')}}}
+
+// SETUP
+function dSetup(){if(document.activeElement!=$('coIn'))$('coIn').value=S.cfg.company||'';$('bkPanel').hidden=!S.admin;
+  const ls=[...S.locks].sort().reverse();$('lockList').innerHTML=(ls.map(y=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1">${esc(monthName(y))}</span><button class="ghost" data-unlock="${esc(y)}">Unlock</button></div>`).join('')||'<p class="mute">No month is locked.</p>')+
+   `<button style="margin-top:10px" id="lockCur" ${locked()?'disabled':''}>Lock ${monthName(S.ym)}</button>`}
+$('lockList').addEventListener('click',e=>{const y=e.target.dataset.unlock;if(y)confirmDlg(`Unlock payroll for ${monthName(y)}?`,'Unlock',async()=>{try{await call('set_period_lock',{p_ym:y,p_locked:false},true);S.locks.delete(y);render()}catch{}});
+  if(e.target.id=='lockCur')confirmDlg(`Lock payroll for ${monthName(S.ym)}? Nobody can change it until it's unlocked.`,'Lock',async()=>{try{await call('set_period_lock',{p_ym:S.ym,p_locked:true},true);S.locks.add(S.ym);render()}catch{}})});
+$('coForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('coIn').value.trim();try{await write(sb.from('settings').upsert({key:'company',value:v}));S.cfg.company=v;toast('Saved');render()}catch{}});
+$('bkGo').addEventListener('click',async()=>{$('bkGo').disabled=true;toast('Preparing the backup…');
+  try{const T=['outlets','staff','months','sheets','payments','adj','obal','closes','period_locks','settings','profiles'];const pk={outlets:['id'],staff:['outlet_id','code'],months:['outlet_id','ym'],sheets:['outlet_id','ym','code'],payments:['id'],adj:['outlet_id','ym','code'],obal:['outlet_id','ym','code'],closes:['outlet_id','ym','code'],period_locks:['ym'],settings:['key'],profiles:['id']};
+    const sheets=[];for(const t of T){const rows=await all(()=>{let q=sb.from(t).select('*');for(const k of pk[t])q=q.order(k);return q});const cols=rows.length?Object.keys(rows[0]):[];
+      sheets.push({name:t,rows:[cols,...rows.map(r=>cols.map(c=>r[c]!==null&&typeof r[c]=='object'?JSON.stringify(r[c]):r[c]))]})}
+    await xlsOut(`Payroll backup ${localDate()}.xlsx`,sheets)}catch(e){toast(errMsg(e))}$('bkGo').disabled=false});
+//APP-END
+</script>
+</body>
+</html>
