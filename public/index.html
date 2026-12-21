@@ -119,6 +119,20 @@ label.inl{flex-direction:row;align-items:center;gap:8px}
 .kp div.warn{background:var(--ink);color:var(--bg)}
 @media(max-width:820px){.sub{position:static}}
 [hidden]{display:none!important}
+/* desktop: use the full screen width, compact data tables */
+@media(min-width:1024px){
+  .bar,main{max-width:none;padding-inline:24px}
+  #lTbl,#grid,#prTbl,#prEmp,#oTbl,#sTbl{font-size:13.5px}
+  #lTbl th,#lTbl td,#prTbl th,#prTbl td,#oTbl th,#oTbl td{padding:5px 6px}
+  #lTbl td{white-space:nowrap}
+  #lTbl td input{width:6.4em;min-height:30px;padding:2px 5px;font-size:13.5px}
+  #lTbl td:last-child{white-space:normal;min-width:9em}#lTbl td:last-child .pill{font-size:11.5px}
+  #lTbl thead th{position:sticky;top:0;background:var(--bg);z-index:2}
+  #lTbl td:nth-child(2),#lTbl td:nth-child(3){white-space:normal;max-width:13em}#lTbl td:nth-child(3){font-size:12px;color:var(--mute)}
+  nav a{padding:8px 9px;font-size:14px;min-height:38px}
+  .ledwrap{max-height:calc(100vh - 220px);overflow:auto}
+}
+
 .login{max-width:420px;margin:6vh auto 0;display:grid;gap:14px}
 .login form{display:grid;gap:12px}
 .login button{justify-content:center}
@@ -253,7 +267,7 @@ label.inl{flex-direction:row;align-items:center;gap:8px}
   <p class="note" id="lNote"></p>
   <div class="kp" id="lKp"></div>
   <div class="row" style="margin-bottom:8px"><label class="ck"><input type="checkbox" id="lFlag"> Show only staff with flags</label><label class="inl" style="flex:1">Search<input id="lQ" placeholder="Name or code"></label></div>
-  <div class="scroll"><table class="stack" id="lTbl"></table></div>
+  <div class="scroll ledwrap"><table class="stack" id="lTbl"></table></div>
   <p class="note">Salary = basic ÷ 30 × (present + ½ half days + week offs). Balance = salary + extra + bonus + old balance − paid − debit. Extra, bonus, debit and old balance are typed here by Accounts (an edited old balance has a green outline). Tap a row to see the days and payments.</p>
 </section>
 
