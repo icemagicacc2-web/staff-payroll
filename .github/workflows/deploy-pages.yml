@@ -24,6 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Stamp build id (lets open pages offer a reload)
+        run: sed -i "s/<meta name=\"build\" content=\"[^\"]*\"/<meta name=\"build\" content=\"${GITHUB_SHA::7}\"/" public/index.html && grep -o 'name="build" content="[^"]*"' public/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
