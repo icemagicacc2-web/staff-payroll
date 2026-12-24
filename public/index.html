@@ -1146,7 +1146,7 @@ $('olPdf').addEventListener('click',async()=>{await loadOli(S.ym,true);const{row
 
 // NEW VERSION NOTICE: check every 5 minutes whether a newer app has been published.
 (()=>{if(!/^https?:/.test(location.protocol))return;const mine=document.querySelector('meta[name=build]')?.content;if(!mine)return;
-  const chk=async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const b=(t.match(/<meta name="build" content="([^"]+)"/)||[])[1];
+  const chk=async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const b=(t.match(new RegExp('name="build"'+' content="([^"]+)"'))||[])[1];
     if(b&&b!=mine&&!$('newVer')){const d=document.createElement('div');d.id='newVer';d.innerHTML='A new version of the app is ready. <button type="button">Reload</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}}catch{}};
   setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 

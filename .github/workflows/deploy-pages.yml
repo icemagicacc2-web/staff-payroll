@@ -25,7 +25,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - name: Stamp build id (lets open pages offer a reload)
-        run: sed -i "s/<meta name=\"build\" content=\"[^\"]*\"/<meta name=\"build\" content=\"${GITHUB_SHA::7}\"/" public/index.html && grep -o 'name="build" content="[^"]*"' public/index.html
+        run: sed -i "0,/<meta name=\"build\" content=\"[^\"]*\">/s//<meta name=\"build\" content=\"${GITHUB_SHA::7}\">/" public/index.html && grep -c 'name="build" content=' public/index.html
+      - name: Check the app's code still parses (stops a broken deploy)
+        run: |
+          node -e "const s=require('fs').readFileSync('public/index.html','utf8');const m=[...s.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]).join('\\n');require('fs').writeFileSync('/tmp/app.js',m)"
+          node --check /tmp/app.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
